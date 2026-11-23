@@ -113,9 +113,10 @@ primera volta que toquen `/inici` o `/start`: eixe missatge porta
 ## Proves
 
 ```sh
-php tests/menusTest.php       # etiquetes, callback_data i router de botons
-php tests/callbackBotTest.php # què passa després de polsar un botó
-php tests/dispatcherTest.php  # /inici, /accions, /equips i /add
+php tests/menusTest.php          # etiquetes, callback_data i router de botons
+php tests/callbackBotTest.php    # què passa després de polsar un botó
+php tests/dispatcherTest.php     # /inici, /accions, /equips i /add
+php tests/actionCounterTest.php  # el comptador d'accions de temporada
 php tests/settingsActionTest.php
 ```
 

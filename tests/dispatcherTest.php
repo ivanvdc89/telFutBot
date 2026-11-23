@@ -190,6 +190,15 @@ class FakeSubstitution extends Substitution
 
 class FakeAction extends Action
 {
+    public array $rows = [];
+
+    public function getActionsByPlayerAndType(int $playerId, string $type)
+    {
+        return array_values(array_filter(
+            $this->rows,
+            fn($row) => $row['player_id'] === $playerId && $row['type'] === $type
+        ));
+    }
 }
 
 class FakeMatchDayPlayerPoint extends MatchDayPlayerPoint
@@ -299,18 +308,18 @@ echo "\n--- /accions amb les accions obertes ---\n";
 [$bot, , , $dispatcher] = buildWorld(false, true);
 $dispatcher->dispatch(['/accions'], CHAT_ID);
 check(
-    'les tres accions i els dos botons del boicot de la jornada',
+    'les tres accions, els dos botons del boicot i el comptador',
     $bot->sent[0]['keyboard'],
-    [['/malDia', '/socElMillor', '/guanyarOMorir'], ['/kosPais', '/kosPais escut']]
+    [['/malDia', '/socElMillor', '/guanyarOMorir'], ['/kosPais', '/kosPais escut'], ['/comptador']]
 );
 
 echo "\n--- /accions en la jornada de #dobleORes ---\n";
 [$bot, , , $dispatcher] = buildWorld(false, true, 'doubleOrNothing');
 $dispatcher->dispatch(['/accions'], CHAT_ID);
 check(
-    'el doble o res i cap boicot',
+    'el doble o res, cap boicot i el comptador',
     $bot->sent[0]['keyboard'],
-    [['/malDia', '/socElMillor', '/guanyarOMorir'], ['/dobleORes']]
+    [['/malDia', '/socElMillor', '/guanyarOMorir'], ['/dobleORes'], ['/comptador']]
 );
 
 echo "\n--- /accions amb el boicot per països ---\n";
@@ -346,6 +355,21 @@ echo "\n--- /accions sense res obert ---\n";
 $dispatcher->dispatch(['/accions'], CHAT_ID);
 check('avisa', $bot->sent[0]['text'], 'Ara mateix no hi ha cap acció disponible.');
 check('i lleva el teclat vell', $bot->sent[0]['remove'], true);
+
+echo "\n--- /comptador ---\n";
+[$bot, $player, , $dispatcher] = buildWorld(false, true);
+$player->players[CHAT_ID] = ['id' => 7, 'chat_id' => CHAT_ID, 'name' => 'Tester'];
+$dispatcher->dispatch(['/comptador'], CHAT_ID);
+check(
+    'mostra els usos de les tres accions',
+    $bot->sent[0]['text'],
+    "Comptador d'accions de la temporada\n\n"
+        . "Màxim: 3 per acció.\n\n"
+        . "#malDia: 0 de 3 (te queden 3)\n"
+        . "#socElMillor: 0 de 3 (te queden 3)\n"
+        . "#guanyarOMorir: 0 de 3 (te queden 3)\n\n"
+);
+check('amb el camí de tornada', $bot->sent[0]['keyboard'], [['/accions', '/inici']]);
 
 // ---------- /equips ----------
 

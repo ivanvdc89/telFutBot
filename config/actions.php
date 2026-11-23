@@ -17,6 +17,9 @@
  * només hi ha un boicot actiu cada jornada, els dos botons no poden entrar en
  * conflicte: els dos apunten al mateix boicot, el de VOTACIO_ACTIVA.
  *
+ * El comptador d'usos és una opció més del menú, però només quan les accions
+ * estan obertes: abans de la fase no hi ha res a comptar.
+ *
  * @param string $votacioActiva Quina votació es juga (VOTACIO_ACTIVA): el
  *                              boicot de KO o #dobleORes, o '' si no n'hi ha cap.
  *
@@ -43,9 +46,83 @@ function actionsMenuRows(bool $substitutionsOpen, bool $actionsOpen, string $vot
         if ($kosCommand !== '' && $kosShieldCommand !== '') {
             $rows[] = [$kosCommand, $kosShieldCommand];
         }
+
+        $rows[] = ['/comptador'];
     }
 
     return $rows;
+}
+
+/**
+ * Les accions que només es poden fer servir unes quantes vegades a la temporada.
+ *
+ * La clau és el valor de la columna `type` de la taula actions i el valor és
+ * l'etiqueta que veu el jugador. És la mateixa llista que fa servir
+ * CompetitionToggleAction, on les tres comparteixen el commutador.
+ */
+const SEASON_ACTIONS = [
+    'badDay'     => '#malDia',
+    'iAmTheBest' => '#socElMillor',
+    'winOrDie'   => '#guanyarOMorir',
+];
+
+/**
+ * Vegades que es pot fer servir cada acció de SEASON_ACTIONS en tota la
+ * temporada.
+ */
+const ACTION_SEASON_LIMIT = 3;
+
+/**
+ * Quantes vegades s'ha fet servir una acció, a partir de les seues files.
+ *
+ * Cada competició activada en una fila compta com un ús, no cada fila: és la
+ * mateixa regla que aplica CompetitionToggleAction. Desactivar una competició
+ * la lleva del JSON i torna a deixar marge.
+ *
+ * @param array<int, array<string, mixed>> $rows Files de la taula actions.
+ */
+function seasonActionUses(array $rows): int
+{
+    $total = 0;
+
+    foreach ($rows as $row) {
+        $competitions = json_decode((string) ($row['data'] ?? ''), true);
+
+        if (is_array($competitions)) {
+            $total += count($competitions);
+        }
+    }
+
+    return $total;
+}
+
+/**
+ * El missatge del comptador d'accions de la temporada.
+ *
+ * @param array<string, int> $uses Usos per tipus d'acció (SEASON_ACTIONS).
+ */
+function seasonActionUsageText(array $uses): string
+{
+    $text = "Comptador d'accions de la temporada\n\n";
+    $text .= 'Màxim: '
+        . ACTION_SEASON_LIMIT . " per acció.\n\n";
+
+    foreach (SEASON_ACTIONS as $type => $label) {
+        $used = $uses[$type] ?? 0;
+
+        $text .= $label . ': ' . $used . ' de ' . ACTION_SEASON_LIMIT;
+
+        if ($used >= ACTION_SEASON_LIMIT) {
+            $text .= " (esgotada)\n";
+
+            continue;
+        }
+
+        $left  = ACTION_SEASON_LIMIT - $used;
+        $text .= $left === 1 ? " (te queda 1)\n" : " (te queden $left)\n";
+    }
+
+    return $text . "\n";
 }
 
 /**

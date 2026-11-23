@@ -55,6 +55,7 @@ function check(string $label, $actual, $expected): void
 echo "--- els botons es lligen com a coses, no com a comandaments ---\n";
 check('inici', menuLabel('/inici'), 'Inici');
 check('accions', menuLabel('/accions'), 'Accions');
+check('el comptador d\'accions', menuLabel('/comptador'), 'Comptador d\'accions');
 check('doble o res', menuLabel('/dobleORes'), 'Doble o res');
 check('el pot porta la competició', menuLabel('/dobleORes pot CHL_1'), 'CHL 1');
 check('el pot global antic també', menuLabel('/data pot 5'), 'EUL 1');
@@ -88,7 +89,7 @@ check('un comandament sense etiqueta perd la barra', menuLabel('/foo'), 'foo');
 
 echo "\n--- cap etiqueta no comença per / ---\n";
 $commands = [
-    '/inici', '/equips', '/accions', '/data', '/normes', '/configuració', '/nom',
+    '/inici', '/equips', '/accions', '/comptador', '/data', '/normes', '/configuració', '/nom',
     '/data pots', '/data players', '/classificacio', '/classificacio general',
     '/classificacio competicions',
     '/normes bàsiques', '/normes accions',

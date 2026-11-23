@@ -51,6 +51,7 @@ const MENU_LABELS = [
     '/teams'              => 'Equips',
     '/accions'            => 'Accions',
     '/actions'            => 'Accions',
+    '/comptador'          => 'Comptador d\'accions',
     '/data'               => 'Dades',
     '/normes'             => 'Normes',
     '/rules'              => 'Normes',

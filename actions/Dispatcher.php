@@ -1,5 +1,6 @@
 <?php
 
+require_once(__DIR__ . '/ActionCounterAction.php');
 require_once(__DIR__ . '/AddAction.php');
 require_once(__DIR__ . '/ActionsMenuAction.php');
 require_once(__DIR__ . '/BadDayAction.php');
@@ -272,6 +273,19 @@ final class Dispatcher
                 $this->playersRepo,
                 $this->teamsRepo,
                 $chatId,
+                $args
+            ))->run();
+
+            return;
+        }
+
+        if (ActionCounterAction::handlesCommand($command)) {
+            (new ActionCounterAction(
+                $this->telegram,
+                $this->playersRepo,
+                $this->actionsRepo,
+                $chatId,
+                $this->matchDay,
                 $args
             ))->run();
 

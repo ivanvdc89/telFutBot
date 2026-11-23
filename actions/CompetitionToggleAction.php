@@ -2,6 +2,7 @@
 
 require_once(__DIR__ . '/ActionRowAction.php');
 require_once(__DIR__ . '/InlineMenu.php');
+require_once(__DIR__ . '/../config/actions.php');
 require_once(__DIR__ . '/../config/results.php');
 
 /**
@@ -57,13 +58,10 @@ abstract class CompetitionToggleAction extends ActionRowAction
      *
      * És la llista del grup i, alhora, la font de label(): aixina el nom de cada
      * acció és en un sol lloc. Només se'n pot activar UNA per competició i
-     * jornada, i per comprovar-ho cal conèixer les altres dues.
+     * jornada, i per comprovar-ho cal conèixer les altres dues. La llista viu a
+     * config/actions.php perquè el comptador d'usos també la necessita.
      */
-    private const GROUP = [
-        'badDay'     => '#malDia',
-        'iAmTheBest' => '#socElMillor',
-        'winOrDie'   => '#guanyarOMorir',
-    ];
+    private const GROUP = SEASON_ACTIONS;
 
     /**
      * Vegades que es pot fer servir cada acció en TOTA la temporada.
@@ -73,7 +71,7 @@ abstract class CompetitionToggleAction extends ActionRowAction
      * jornades seguides també. Com que el que compta és el que està activat,
      * desactivar-ne una torna a deixar marge.
      */
-    private const MAX_USES_PER_SEASON = 3;
+    private const MAX_USES_PER_SEASON = ACTION_SEASON_LIMIT;
 
     /**
      * Etiqueta que surt als missatges, per exemple '#malDia'. Surt del grup, i
@@ -276,14 +274,9 @@ abstract class CompetitionToggleAction extends ActionRowAction
      */
     private function usedThisSeason(int $playerId): int
     {
-        $total = 0;
-
-        foreach ($this->actionsRepo->getActionsByPlayerAndType($playerId, $this->actionType()) as $row) {
-            $list = json_decode($row['data'], true);
-            $total += is_array($list) ? count($list) : 0;
-        }
-
-        return $total;
+        return seasonActionUses(
+            $this->actionsRepo->getActionsByPlayerAndType($playerId, $this->actionType())
+        );
     }
 
     /**
