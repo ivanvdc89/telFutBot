@@ -309,7 +309,7 @@ $shielded = matchDayTeamPoints($playerTeams, $resultsByTeam, [
     'koTeams' => [10],
     'shields' => [10],
 ]);
-check('amb escut se salva', rowView($shielded['rows'][0]), [
+check('amb escut se salve', rowView($shielded['rows'][0]), [
     'team' => 10, 'points' => 3, 'total' => 3, 'action' => 'kosAmbEscuts/Escut',
 ]);
 check('i la competició no se n\'ressent', $shielded['points'], ['CHL' => 3, 'EUL' => 1, 'COL' => 4]);

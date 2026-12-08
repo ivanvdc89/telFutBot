@@ -670,7 +670,7 @@ function actionsKosBoicotText(array $boicot, bool $byStandings = false): array
         $line = '- ' . $team['team'];
 
         if (count($team['shieldedBy'] ?? []) > 0) {
-            $line .= ' (amb escut de ' . actionsJoinNames($team['shieldedBy']) . ', se salva)';
+            $line .= ' (amb escut de ' . actionsJoinNames($team['shieldedBy']) . ', se salve)';
         }
 
         $lines[] = $line;
