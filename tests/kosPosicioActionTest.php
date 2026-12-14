@@ -243,15 +243,18 @@ check('i mostra el menú', $sent[0]['text'], 'Posicions disponibles:');
 echo "\n--- /kosPosició: les posicions ---\n";
 [$sent] = runCommand(buildWorld(), '/kosPosició');
 check('text', $sent[0]['text'], 'Posicions disponibles:');
-check('tres files de botons', count($sent[0]['keyboard']), 3);
-check('les posicions de quatre en quatre', $sent[0]['keyboard'][0], [
+check('quatre files de botons', count($sent[0]['keyboard']), 4);
+check('les posicions de tres en tres', $sent[0]['keyboard'][0], [
     '/kosPosició vot 1',
     '/kosPosició vot 2',
     '/kosPosició vot 3',
-    '/kosPosició vot 4',
 ]);
-check('i l\'última fila només arriba a la posició 10', $sent[0]['keyboard'][2], [
-    '/kosPosició vot 9',
+check('la segona fila', $sent[0]['keyboard'][1], [
+    '/kosPosició vot 4',
+    '/kosPosició vot 5',
+    '/kosPosició vot 6',
+]);
+check('i l\'última fila només arriba a la posició 10', $sent[0]['keyboard'][3], [
     '/kosPosició vot 10',
 ]);
 check('els escuts no es mesclen amb els vots', in_array('/kosPosició escut CHL', array_merge(...$sent[0]['keyboard']), true), false);
@@ -310,7 +313,6 @@ check('i ofereix les posicions', $sent[0]['keyboard'][0], [
     '/kosPosició vot 1',
     '/kosPosició vot 2',
     '/kosPosició vot 3',
-    '/kosPosició vot 4',
 ]);
 
 echo "\n--- /kosPosició borrar ---\n";

@@ -32,10 +32,10 @@ class KosPosicioAction extends KosAction
     private const ACTION_TYPE = 'kosPosició';
 
     /**
-     * Posicions per fila al teclat: el botó diu "Posició 12" i quatre ja
-     * n'omplin tota l'amplària.
+     * Posicions per fila al teclat: el botó diu "1 primers", "2 segons"...
+     * i tres ja n'omplin tota l'amplària.
      */
-    private const POSICIONS_PER_ROW = 4;
+    private const POSICIONS_PER_ROW = 3;
 
     protected static function commands(): array
     {

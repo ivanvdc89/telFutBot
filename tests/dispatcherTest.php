@@ -389,7 +389,6 @@ check('amb els botons de les posicions', $bot->sent[0]['keyboard'][0], [
     '/kosPosició vot 1',
     '/kosPosició vot 2',
     '/kosPosició vot 3',
-    '/kosPosició vot 4',
 ]);
 
 echo "\n--- /accions sense res obert ---\n";

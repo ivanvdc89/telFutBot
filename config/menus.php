@@ -105,6 +105,34 @@ const MENU_LABEL_PREFIXES = [
 ];
 
 /**
+ * Ordinal de cada posició que es pot votar a #kosPosició.
+ *
+ * És el text dels botons: '1 primers', '2 segons', '3 tercers'...
+ */
+const POSITION_ORDINALS = [
+    1  => 'primers',
+    2  => 'segons',
+    3  => 'tercers',
+    4  => 'quarts',
+    5  => 'cinquens',
+    6  => 'sisens',
+    7  => 'setens',
+    8  => 'vuitens',
+    9  => 'novens',
+    10 => 'desens',
+];
+
+/**
+ * El text d'un botó de posició: '1 primers', '2 segons', '3 tercers'...
+ */
+function positionMenuLabel(int $position): string
+{
+    $ordinal = POSITION_ORDINALS[$position] ?? '';
+
+    return $ordinal === '' ? (string) $position : $position . ' ' . $ordinal;
+}
+
+/**
  * El text humà d'un botó a partir del comandament que llança.
  *
  *     menuLabel('/dobleORes pot CHL_1')  => 'CHL 1'
@@ -162,7 +190,11 @@ function menuLabel(string $command): string
     }
 
     if (str_starts_with($command, '/kosPosició vot ')) {
-        return 'Posició ' . substr($command, strlen('/kosPosició vot '));
+        $position = substr($command, strlen('/kosPosició vot '));
+
+        return ctype_digit($position)
+            ? positionMenuLabel((int) $position)
+            : 'Posició ' . $position;
     }
 
     // /out pot ser un equip o un forat buit (CHL_Pot_1).
