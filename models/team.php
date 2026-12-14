@@ -86,6 +86,63 @@ class Team extends Connection {
         return $max > 0 ? range(1, $max) : [];
     }
 
+    /**
+     * Els equips de cada posició de la classificació, agrupats per posició.
+     *
+     * El resultat és [posició => [competició => ['id' => team_id, 'name' => nom]]],
+     * amb una entrada per cada equip de team_standings. És el que mostra el
+     * botó INFO de #kosPosició.
+     *
+     * @return array<int, array<string, array{id: int, name: string}>>
+     */
+    public function getTeamsByRanking(): array
+    {
+        $connection = parent::connect();
+        parent::set_names();
+        $sql = "select s.ranking, s.competition, t.id as team_id, t.name
+                from team_standings s
+                join teams t on t.id = s.team_id
+                order by s.ranking asc;";
+        $stmt = $connection->prepare($sql);
+        $stmt->execute();
+
+        $positions = [];
+        foreach ($stmt->fetchAll(pdo::FETCH_ASSOC) as $row) {
+            $positions[(int) $row['ranking']][(string) $row['competition']] = [
+                'id'   => (int) $row['team_id'],
+                'name' => (string) $row['name'],
+            ];
+        }
+
+        return $positions;
+    }
+
+    /**
+     * Els jugadors de cada equip, agrupats per id d'equip.
+     *
+     * @return array<int, array<int, string>> [team_id => noms dels jugadors]
+     */
+    public function getPlayersByTeamMap(): array
+    {
+        $connection = parent::connect();
+        parent::set_names();
+        $sql = "select pt.team_id, p.id as player_id, p.name
+                from player_teams pt
+                join players p on p.id = pt.player_id
+                order by p.name asc;";
+        $stmt = $connection->prepare($sql);
+        $stmt->execute();
+
+        $players = [];
+        foreach ($stmt->fetchAll(pdo::FETCH_ASSOC) as $row) {
+            $name = (string) ($row['name'] ?? '');
+
+            $players[(int) $row['team_id']][] = $name !== '' ? $name : '#' . $row['player_id'];
+        }
+
+        return $players;
+    }
+
     public function getCountPlayerTeamsByPot($pot){
         $connection= parent::connect();
         parent::set_names();

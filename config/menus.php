@@ -86,6 +86,7 @@ const MENU_LABELS = [
     '/kosPosició'        => 'KO per posició',
     '/kosPosició escut'  => 'Posar escuts',
     '/kosPosició borrar' => 'Esborrar vots i escuts',
+    '/kosPosició info'   => 'INFO',
     '/segurQuePasse Borrar' => 'Borrar l\'aposta',
     '/millorFinal borrar' => 'Borrar el vot',
 ];

@@ -78,6 +78,8 @@ class FakeTeam extends Team
     public array $teamsByName   = [];
     public array $teamsById     = [];
     public array $positions     = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    public array $teamsByRanking = [];
+    public array $playersByTeam  = [];
 
     public function getTeamsByPlayerId($playerId)
     {
@@ -97,6 +99,16 @@ class FakeTeam extends Team
     public function getPositions(): array
     {
         return $this->positions;
+    }
+
+    public function getTeamsByRanking(): array
+    {
+        return $this->teamsByRanking;
+    }
+
+    public function getPlayersByTeamMap(): array
+    {
+        return $this->playersByTeam;
     }
 }
 
@@ -169,6 +181,14 @@ function buildWorld(
 
     $owned = ownedTeams();
     $team->teamsByPlayer[PLAYER_ID] = $owned;
+
+    foreach (range(1, 10) as $position) {
+        $team->teamsByRanking[$position] = [
+            'CHL' => ['id' => 100 + $position, 'name' => 'CHL' . $position],
+            'EUL' => ['id' => 200 + $position, 'name' => 'EUL' . $position],
+            'COL' => ['id' => 300 + $position, 'name' => 'COL' . $position],
+        ];
+    }
 
     foreach ($owned as $t) {
         $team->teamsById[$t['id']]     = $t;
@@ -243,7 +263,7 @@ check('i mostra el menú', $sent[0]['text'], 'Posicions disponibles:');
 echo "\n--- /kosPosició: les posicions ---\n";
 [$sent] = runCommand(buildWorld(), '/kosPosició');
 check('text', $sent[0]['text'], 'Posicions disponibles:');
-check('quatre files de botons', count($sent[0]['keyboard']), 4);
+check('cinc files de botons', count($sent[0]['keyboard']), 5);
 check('les posicions de tres en tres', $sent[0]['keyboard'][0], [
     '/kosPosició vot 1',
     '/kosPosició vot 2',
@@ -254,15 +274,40 @@ check('la segona fila', $sent[0]['keyboard'][1], [
     '/kosPosició vot 5',
     '/kosPosició vot 6',
 ]);
-check('i l\'última fila només arriba a la posició 10', $sent[0]['keyboard'][3], [
+check('i la fila de les posicions només arriba a la 10', $sent[0]['keyboard'][3], [
     '/kosPosició vot 10',
 ]);
+check('i el botó INFO', $sent[0]['keyboard'][4], ['/kosPosició info']);
 check('els escuts no es mesclen amb els vots', in_array('/kosPosició escut CHL', array_merge(...$sent[0]['keyboard']), true), false);
 
 echo "\n--- /kosPosició escut: menú d'escuts, separat dels vots ---\n";
 [$sent] = runCommand(buildWorld(), '/kosPosició escut');
 check('text', $sent[0]['text'], 'Competicions per a posar escuts:');
 check('teclat', $sent[0]['keyboard'], [['/kosPosició escut CHL', '/kosPosició escut EUL', '/kosPosició escut COL', '/kosPosició']]);
+
+echo "\n--- /kosPosició info: els equips de cada posició ---\n";
+$world = buildWorld();
+$world[2]->playersByTeam = [
+    101 => ['Ivan', 'Marta'],
+    201 => ['Ivan'],
+    102 => ['Marta'],
+];
+[$sent] = runCommand($world, '/kosPosició info');
+check('un sol missatge', count($sent), 1);
+$expectedInfo = "Equips de cada posició:";
+foreach (range(1, 10) as $position) {
+    $expectedInfo .= "\n\n" . positionMenuLabel($position) . ":"
+        . "\n- CHL: CHL$position" . ($position === 1 ? ' (Ivan, Marta)' : ($position === 2 ? ' (Marta)' : ''))
+        . "\n- EUL: EUL$position" . ($position === 1 ? ' (Ivan)' : '')
+        . "\n- COL: COL$position";
+}
+check('la llista sencera amb els jugadors de cada equip', $sent[0]['text'], $expectedInfo);
+
+echo "\n--- /kosPosició info sense classificació ---\n";
+$world = buildWorld();
+$world[2]->teamsByRanking = [];
+[$sent] = runCommand($world, '/kosPosició info');
+check('avisa que encara no hi ha res', $sent[0]['text'], 'Encara no hi ha cap classificació per mostrar.');
 
 echo "\n--- /kosPosició vot 2 ---\n";
 [$sent, $action] = runCommand(buildWorld(), '/kosPosició vot 2');

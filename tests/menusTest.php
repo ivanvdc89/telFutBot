@@ -76,6 +76,7 @@ check('un vot a un pot', menuLabel('/kosPot vot CHL_1'), 'CHL 1');
 check('un vot a una posició', menuLabel('/kosPosició vot 2'), '2 segons');
 check('la primera posició', menuLabel('/kosPosició vot 1'), '1 primers');
 check('la desena posició', menuLabel('/kosPosició vot 10'), '10 desens');
+check('el botó INFO de les posicions', menuLabel('/kosPosició info'), 'INFO');
 check('un escut del boicot per països', menuLabel('/kosPaís escut CHL'), 'Escut CHL');
 check('un escut del boicot per posició', menuLabel('/kosPosició escut CHL'), 'Escut CHL');
 check('esborrar el boicot per pots', menuLabel('/kosPot borrar'), 'Esborrar vots i escuts');
@@ -110,7 +111,7 @@ $commands = [
     '/kosPot', '/kosPot escut', '/kosPot borrar', '/kosPot vot CHL_1',
     '/kosPot escut EUL',
     '/kosPosició', '/kosPosició escut', '/kosPosició borrar',
-    '/kosPosició vot 2', '/kosPosició escut CHL',
+    '/kosPosició vot 2', '/kosPosició escut CHL', '/kosPosició info',
     '/out CHL_Pot_1', '/out RealMadrid', '/in EquipA', '/add EquipA',
     '/passe OwnedPot1', '/millorFinal CHL', '/millorFinal borrar',
     '/segurQuePasse Borrar', '/data pot CHL_1',

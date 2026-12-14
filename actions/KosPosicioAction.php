@@ -13,6 +13,7 @@ require_once(__DIR__ . '/../config/kosPosicio.php');
  * Només es poden votar les KOS_POSICIONS_VOTABLES (10) primeres posicions.
  *
  *     /kosPosició             menú de posicions
+ *     /kosPosició info        els 3 equips de cada posició i els seus jugadors
  *     /kosPosició vot 2       registra un vot de KO a la posició 2
  *     /kosPosició escut       el menú de competicions per a posar escuts
  *     /kosPosició escut CHL   els teus equips d'aquella competició per escudar
@@ -97,7 +98,61 @@ class KosPosicioAction extends KosAction
             $rows[] = $row;
         }
 
+        $rows[] = [$this->command() . ' info'];
+
         return $rows;
+    }
+
+    protected function handleModeSubCommand(string $subCommand, int $actionId, array $data, int $maxVotes): bool
+    {
+        if ($subCommand !== 'info') {
+            return false;
+        }
+
+        $this->sendPositionsInfo();
+
+        return true;
+    }
+
+    /**
+     * Els equips que ocupen cada una de les posicions que es poden votar.
+     */
+    private function sendPositionsInfo(): void
+    {
+        $rankings = $this->teamsRepo->getTeamsByRanking();
+
+        if (count($rankings) === 0) {
+            $this->telegram->sendMessage($this->chatId, 'Encara no hi ha cap classificació per mostrar.');
+
+            return;
+        }
+
+        $playersByTeam = $this->teamsRepo->getPlayersByTeamMap();
+        $lines         = ['Equips de cada posició:'];
+
+        foreach (array_slice($this->teamsRepo->getPositions(), 0, KOS_POSICIONS_VOTABLES) as $position) {
+            $lines[] = '';
+            $lines[] = positionMenuLabel($position) . ':';
+
+            foreach (self::COMPETITIONS as $competition) {
+                $team = $rankings[$position][$competition] ?? null;
+
+                if ($team === null) {
+                    continue;
+                }
+
+                $line    = '- ' . $competition . ': ' . $team['name'];
+                $players = $playersByTeam[$team['id']] ?? [];
+
+                if (count($players) > 0) {
+                    $line .= ' (' . implode(', ', $players) . ')';
+                }
+
+                $lines[] = $line;
+            }
+        }
+
+        $this->telegram->sendMessage($this->chatId, implode("\n", $lines));
     }
 
     protected function registerVote(int $actionId, array $data, int $maxVotes): void
