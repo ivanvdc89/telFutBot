@@ -189,20 +189,19 @@ class KosPosicioAction extends KosAction
                     continue;
                 }
 
-                $line    = '- ' . $competition . ': ' . $team['name'];
+                $lines[] = '- ' . $competition . ': ' . $team['name'];
+
                 $players = $playersByTeam[$team['id']] ?? [];
 
                 if (count($players) > 0) {
-                    $line .= ' (' . implode(', ', $players) . ')';
+                    $lines[] = '       (' . implode(', ', $players) . ')';
                 }
 
                 $opponent = $opponents[$team['id']] ?? null;
 
                 if ($opponent !== null) {
-                    $line .= ' vs ' . $opponent['name'];
+                    $lines[] = '       vs ' . $opponent['name'];
                 }
-
-                $lines[] = $line;
             }
         }
 

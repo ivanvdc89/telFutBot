@@ -362,12 +362,23 @@ $rival = static fn(string $competition, int $position): string =>
 
 $expectedInfo = "Equips de cada posició:";
 foreach (range(1, 10) as $position) {
-    $expectedInfo .= "\n\n" . positionMenuLabel($position) . ":"
-        . "\n- CHL: CHL$position" . ($position === 1 ? ' (Ivan, Marta)' : ($position === 2 ? ' (Marta)' : ''))
-        . ' vs ' . $rival('CHL', $position)
-        . "\n- EUL: EUL$position" . ($position === 1 ? ' (Ivan)' : '')
-        . ' vs ' . $rival('EUL', $position)
-        . "\n- COL: COL$position" . ' vs ' . $rival('COL', $position);
+    $expectedInfo .= "\n\n" . positionMenuLabel($position) . ":";
+
+    foreach (['CHL', 'EUL', 'COL'] as $competition) {
+        $expectedInfo .= "\n- $competition: {$competition}{$position}";
+
+        $players = $competition === 'CHL' && $position === 1
+            ? 'Ivan, Marta'
+            : ($competition === 'CHL' && $position === 2
+                ? 'Marta'
+                : ($competition === 'EUL' && $position === 1 ? 'Ivan' : ''));
+
+        if ($players !== '') {
+            $expectedInfo .= "\n       ($players)";
+        }
+
+        $expectedInfo .= "\n       vs " . $rival($competition, $position);
+    }
 }
 check('la llista sencera amb jugadors i rivals de cada equip', $sent[0]['text'], $expectedInfo);
 
