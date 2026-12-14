@@ -1,0 +1,352 @@
+<?php
+// Prova funcional de KosPosicioAction (/kosPosició) amb dobles, sense BD
+// ni Telegram.
+// S'executa des de l'arrel del projecte: php tests/kosPosicioActionTest.php
+
+include './vendor/autoload.php';
+
+require_once("config/connection.php");
+require_once("models/player.php");
+require_once("models/team.php");
+require_once("models/action.php");
+require_once("actions/KosPosicioAction.php");
+
+use TelegramBot\Api\BotApi;
+
+class FakeBot extends BotApi
+{
+    public array $sent = [];
+
+    public function __construct()
+    {
+        parent::__construct('test-token');
+    }
+
+    public function sendMessage(
+        $chatId,
+        $text,
+        $parseMode = null,
+        $disablePreview = false,
+        $replyToMessageId = null,
+        $replyMarkup = null,
+        $disableNotification = false,
+        $messageThreadId = null,
+        $protectContent = null,
+        $allowSendingWithoutReply = null
+    ) {
+        $keyboard = null;
+        if ($replyMarkup !== null) {
+            $inline = json_decode($replyMarkup->toJson(), true)['inline_keyboard'] ?? null;
+
+            if ($inline !== null) {
+                $keyboard = array_map(function ($row) {
+                    return array_map(function ($button) {
+                        $data = $button['callback_data'];
+
+                        return str_starts_with($data, 'c:') ? substr($data, 2) : $data;
+                    }, $row);
+                }, $inline);
+            }
+        }
+        $this->sent[] = ['text' => $text, 'keyboard' => $keyboard];
+
+        return null;
+    }
+}
+
+class FakePlayer extends Player
+{
+    public array $players = [];
+
+    /** @var array [player_id => punts acumulats], com a players.points */
+    public array $pointsByPlayer = [];
+
+    public function getPlayerByChatId($chatId)
+    {
+        return isset($this->players[$chatId]) ? [$this->players[$chatId]] : [];
+    }
+
+    public function getPlayersPoints(): array
+    {
+        return $this->pointsByPlayer;
+    }
+}
+
+class FakeTeam extends Team
+{
+    public array $teamsByPlayer = [];
+    public array $teamsByName   = [];
+    public array $teamsById     = [];
+    public array $positions     = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+    public function getTeamsByPlayerId($playerId)
+    {
+        return $this->teamsByPlayer[$playerId] ?? [];
+    }
+
+    public function getTeamByName($name)
+    {
+        return isset($this->teamsByName[$name]) ? [$this->teamsByName[$name]] : [];
+    }
+
+    public function getTeamById($teamId)
+    {
+        return isset($this->teamsById[$teamId]) ? [$this->teamsById[$teamId]] : [];
+    }
+
+    public function getPositions(): array
+    {
+        return $this->positions;
+    }
+}
+
+class FakeAction extends Action
+{
+    public array $rows    = [];
+    public array $updates = [];
+    public array $added   = [];
+
+    public function getActionsByPlayerId(int $playerId, int $matchDay, string $type)
+    {
+        return $this->rows;
+    }
+
+    public function updateAction(int $id, string $data)
+    {
+        $this->updates[] = ['id' => $id, 'data' => json_decode($data, true)];
+    }
+
+    public function addAction(int $playerId, int $matchDay, string $type, string $data)
+    {
+        $this->added[] = [
+            'playerId' => $playerId,
+            'matchDay' => $matchDay,
+            'type'     => $type,
+            'data'     => json_decode($data, true),
+        ];
+
+        $this->rows[] = [
+            'id'        => 54,
+            'player_id' => $playerId,
+            'match_day' => $matchDay,
+            'type'      => $type,
+            'data'      => $data,
+        ];
+
+        return 54;
+    }
+}
+
+// ---------- fixtures ----------
+
+const CHAT_ID   = 555;
+const PLAYER_ID = 7;
+const MATCH_DAY = 2;
+
+function ownedTeams(): array
+{
+    return [
+        ['id' => 101, 'name' => 'OwnedPot1', 'country' => 'Spain',   'competition' => 'CHL', 'pot' => 1],
+        ['id' => 105, 'name' => 'OwnedPot5', 'country' => 'France',  'competition' => 'EUL', 'pot' => 5],
+        ['id' => 109, 'name' => 'OwnedPot9', 'country' => 'Germany', 'competition' => 'COL', 'pot' => 9],
+    ];
+}
+
+function buildWorld(
+    ?array $actionData = ['max' => 3, 'posicions' => [], 'shields' => []],
+    bool $activated = true,
+    string $activeKos = 'kosPosició',
+    int $gap = 29
+): array {
+    $bot    = new FakeBot();
+    $player = new FakePlayer();
+    $team   = new FakeTeam();
+    $action = new FakeAction();
+
+    // 1 vot el líder i 1 més per cada 10 punts de diferència: 29 -> 3 vots.
+    $player->pointsByPlayer = [PLAYER_ID => 100 - $gap, 8 => 100];
+    $player->players[CHAT_ID] = ['id' => PLAYER_ID, 'chat_id' => CHAT_ID, 'name' => 'Tester'];
+
+    $owned = ownedTeams();
+    $team->teamsByPlayer[PLAYER_ID] = $owned;
+
+    foreach ($owned as $t) {
+        $team->teamsById[$t['id']]     = $t;
+        $team->teamsByName[$t['name']] = $t;
+    }
+
+    if ($actionData !== null) {
+        $action->rows = [[
+            'id'        => 53,
+            'player_id' => PLAYER_ID,
+            'match_day' => MATCH_DAY,
+            'type'      => 'kosPosició',
+            'data'      => json_encode($actionData),
+        ]];
+    }
+
+    return [$bot, $player, $team, $action, $activated, $activeKos];
+}
+
+// ---------- harness ----------
+
+$failures = 0;
+
+function check(string $label, $actual, $expected): void
+{
+    global $failures;
+    $ok = $actual === $expected;
+    if (!$ok) {
+        $failures++;
+    }
+    printf("%s %s\n", $ok ? '  ok  ' : ' FAIL ', $label);
+    if (!$ok) {
+        printf("         esperat : %s\n", json_encode($expected, JSON_UNESCAPED_UNICODE));
+        printf("         obtingut: %s\n", json_encode($actual, JSON_UNESCAPED_UNICODE));
+    }
+}
+
+function runCommand(array $world, string $text): array
+{
+    [$bot, $player, $team, $action, $activated, $activeKos] = $world;
+    $bot->sent = [];
+    $args      = explode(' ', $text);
+
+    $handler = new KosPosicioAction($bot, $player, $team, $action, CHAT_ID, MATCH_DAY, $args, $activated, $activeKos);
+    $handler->run();
+
+    return [$bot->sent, $action];
+}
+
+// ---------- escenaris ----------
+
+echo "--- l'acció no està activada ---\n";
+[$sent] = runCommand(buildWorld(null, false), '/kosPosició');
+check('un sol missatge', count($sent), 1);
+check('text', $sent[0]['text'], 'No disponible');
+
+echo "\n--- el boicot actiu és un altre ---\n";
+[$sent, $action] = runCommand(buildWorld(null, true, 'kosPot'), '/kosPosició');
+check('contesta que no', $sent[0]['text'], 'No disponible');
+check('i no crea cap fila', $action->added, []);
+
+echo "\n--- activada i sense fila: el bot la crea ---\n";
+[$sent, $action] = runCommand(buildWorld(null), '/kosPosició');
+check('ha creat la fila amb el màxim i les llistes buides', $action->added, [[
+    'playerId' => PLAYER_ID,
+    'matchDay' => MATCH_DAY,
+    'type'     => 'kosPosició',
+    'data'     => ['max' => 3, 'posicions' => [], 'shields' => []],
+]]);
+check('i mostra el menú', $sent[0]['text'], 'Posicions disponibles:');
+
+echo "\n--- /kosPosició: les posicions ---\n";
+[$sent] = runCommand(buildWorld(), '/kosPosició');
+check('text', $sent[0]['text'], 'Posicions disponibles:');
+check('tres files de botons', count($sent[0]['keyboard']), 3);
+check('les posicions de quatre en quatre', $sent[0]['keyboard'][0], [
+    '/kosPosició vot 1',
+    '/kosPosició vot 2',
+    '/kosPosició vot 3',
+    '/kosPosició vot 4',
+]);
+check('i l\'última fila', $sent[0]['keyboard'][2], [
+    '/kosPosició vot 9',
+    '/kosPosició vot 10',
+    '/kosPosició vot 11',
+    '/kosPosició vot 12',
+]);
+check('els escuts no es mesclen amb els vots', in_array('/kosPosició escut CHL', array_merge(...$sent[0]['keyboard']), true), false);
+
+echo "\n--- /kosPosició escut: menú d'escuts, separat dels vots ---\n";
+[$sent] = runCommand(buildWorld(), '/kosPosició escut');
+check('text', $sent[0]['text'], 'Competicions per a posar escuts:');
+check('teclat', $sent[0]['keyboard'], [['/kosPosició escut CHL', '/kosPosició escut EUL', '/kosPosició escut COL', '/kosPosició']]);
+
+echo "\n--- /kosPosició vot 2 ---\n";
+[$sent, $action] = runCommand(buildWorld(), '/kosPosició vot 2');
+check('dos missatges', count($sent), 2);
+check('primer: vot guardat', $sent[0]['text'], 'Vot guardat');
+check('segon: la llista amb la posició', $sent[1]['text'], "Vots màxims: 3\nPosicions votades:\n- Posició 2\n\nEscuts:\n\nEt queden 2 vots de KO pendents d'usar.\nEt queden 3 escuts pendents de posar.");
+check('s\'ha desat la posició', $action->updates, [[
+    'id'   => 53,
+    'data' => ['max' => 3, 'posicions' => [2], 'shields' => []],
+]]);
+
+echo "\n--- es pot votar la mateixa posició dos cops ---\n";
+[$sent, $action] = runCommand(buildWorld(['max' => 3, 'posicions' => [2], 'shields' => []]), '/kosPosició vot 2');
+check('el segon vot també es desa', $action->updates, [[
+    'id'   => 53,
+    'data' => ['max' => 3, 'posicions' => [2, 2], 'shields' => []],
+]]);
+
+echo "\n--- /kosPosició vot d'una posició que no existeix ---\n";
+foreach (['0', '13', 'abc', ''] as $invalid) {
+    $command = trim('/kosPosició vot ' . $invalid);
+    [$sent, $action] = runCommand(buildWorld(), $command);
+    check("text per '$invalid'", $sent[0]['text'], 'ERROR, posició invàlida');
+    check("no s'ha desat res per '$invalid'", $action->updates, []);
+}
+
+echo "\n--- /kosPosició vot amb tots els vots fets ---\n";
+[$sent] = runCommand(buildWorld(['max' => 1, 'posicions' => [1], 'shields' => []], true, 'kosPosició', 9), '/kosPosició vot 2');
+check('avisa que només queden escuts', $sent[0]['text'], 'Ja has fet el màxim de vots de posicions, ara pots posar escuts si vols:');
+check('i ofereix els escuts', $sent[0]['keyboard'][0], ['/kosPosició escut CHL', '/kosPosició escut EUL', '/kosPosició escut COL', '/kosPosició']);
+
+echo "\n--- /kosPosició escut CHL ---\n";
+[$sent] = runCommand(buildWorld(), '/kosPosició escut CHL');
+check('text', $sent[0]['text'], 'Els teus equips per a posar escut:');
+check('teclat', $sent[0]['keyboard'], [['/kosPosició escut OwnedPot1']]);
+
+echo "\n--- /kosPosició escut OwnedPot1 ---\n";
+[$sent, $action] = runCommand(buildWorld(), '/kosPosició escut OwnedPot1');
+check('dos missatges', count($sent), 2);
+check('primer: escut guardat', $sent[0]['text'], 'Escut guardat');
+check('segon: la llista amb l\'escut', $sent[1]['text'], "Vots màxims: 3\nPosicions votades:\n\nEscuts:\n- OwnedPot1\n\nEt queden 3 vots de KO pendents d'usar.\nEt queden 2 escuts pendents de posar.");
+check('s\'ha desat l\'escut', $action->updates, [['id' => 53, 'data' => ['max' => 3, 'posicions' => [], 'shields' => [101]]]]);
+
+echo "\n--- /kosPosició escut amb tots els escuts posats ---\n";
+[$sent] = runCommand(buildWorld(['max' => 2, 'posicions' => [], 'shields' => [101, 105]], true, 'kosPosició', 19), '/kosPosició escut CHL');
+check('avisa que només queden vots', $sent[0]['text'], "Ja has posat el màxim d'escuts, ara pots votar les posicions si vols:");
+check('i ofereix les posicions', $sent[0]['keyboard'][0], [
+    '/kosPosició vot 1',
+    '/kosPosició vot 2',
+    '/kosPosició vot 3',
+    '/kosPosició vot 4',
+]);
+
+echo "\n--- /kosPosició borrar ---\n";
+[$sent, $action] = runCommand(buildWorld(['max' => 3, 'posicions' => [1], 'shields' => [101]]), '/kosPosició borrar');
+check('text', $sent[0]['text'], 'Vots i escuts esborrats');
+check('teclat', $sent[0]['keyboard'], [['/kosPosició', '/inici']]);
+check('esborra vots i escuts i conserva el max', $action->updates, [
+    ['id' => 53, 'data' => ['max' => 3, 'posicions' => [], 'shields' => []]],
+]);
+
+echo "\n--- /kosPosició amb tots els vots i escuts fets ---\n";
+[$sent] = runCommand(buildWorld(['max' => 2, 'posicions' => [1, 5], 'shields' => [101, 105]], true, 'kosPosició', 19), '/kosPosició');
+check('dos missatges', count($sent), 2);
+check('llista les posicions', $sent[0]['text'], "Vots màxims: 2\nPosicions votades:\n- Posició 1\n- Posició 5\n\nEscuts:\n- OwnedPot1\n- OwnedPot5\n");
+check('avisa que ja està', $sent[1]['text'], 'Ja tens tots els vots fets');
+check('botó per esborrar', $sent[1]['keyboard'], [['/kosPosició borrar', '/inici']]);
+
+echo "\n--- jugador sense fitxa ---\n";
+$world = buildWorld();
+[$bot, $player] = $world;
+$player->players = [];
+[$sent] = runCommand($world, '/kosPosició');
+check('text', $sent[0]['text'], 'Encara no has triat cap equip. Toca "Equips" per començar.');
+
+echo "\n--- el router discrimina bé ---\n";
+check('agafa /kosPosició', KosPosicioAction::handlesCommand('/kosPosició'), true);
+check('no agafa /kos', KosPosicioAction::handlesCommand('/kos'), false);
+check('no agafa /kosPot', KosPosicioAction::handlesCommand('/kosPot'), false);
+check('no agafa /kosPaís', KosPosicioAction::handlesCommand('/kosPaís'), false);
+
+echo "\n";
+if ($failures === 0) {
+    echo "TOTES LES COMPROVACIONS PASSEN\n";
+    exit(0);
+}
+echo "$failures COMPROVACIONS FALLIDES\n";
+exit(1);

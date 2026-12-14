@@ -20,7 +20,7 @@ require_once(__DIR__ . '/../config/pots.php');
  * Els vots i els escuts es desen a la fila d'accions del jugador com un JSON
  * {max, kos:[teamId, ...], shields:[teamId, ...]}. L'esquelet (el màxim de vots,
  * la llista, els escuts i l'esborrat) viu a KosAction, que es comparteix amb
- * #kosPais i #kosPots.
+ * #kosPaís, #kosPot i #kosPosició.
  */
 class KosAndShieldsAction extends KosAction
 {

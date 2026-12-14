@@ -82,7 +82,7 @@ Exemples, si t'actives el #guanyarOMorir en Champions:
 -Tots els vots valen igual. Se pot donar més d'un vot a un equip. Si hi ha empat entre equips (encara que siga a 0 vots), l'ordre serà el de la classificació.
 -Depenent dels punts en la general tenim més vots o menys. 1 vot per al primer i després cada 10 punts de diferència el jugador té un vot més. Com a màxim 4 vots.",
 
-        "Norma #kosPais:
+        "Norma #kosPaís:
 -Hi ha una votació per a boicotejar països: tots els equips dels 2 països més votats no sumaran punts independenment del resultat del seu partit.
 -El boicot és sobre 2 països en total, no 1 per competició.
 -Tots els vots de boicot valen igual. Es pot donar més d'un vot a un país. Si hi ha empat entre països, queda davant el país amb més punts sumats entre tots els seus equips a la classificació.
@@ -91,7 +91,7 @@ Exemples, si t'actives el #guanyarOMorir en Champions:
 -Per a protegir-se del boicot se usen escuts. Cada escut protegeix un dels teus equips del boicot i per a tu sumarà igual que sempre. Com a màxim 4 escuts.
 -Amb només un escut l'equip ja està totalment protegit i sumarà punts. No es pot posar més d'un escut al mateix equip.",
 
-        "Norma #kosPots:
+        "Norma #kosPot:
 -Hi ha una votació per a boicotejar pots: tots els equips dels 2 pots més votats no sumaran punts independenment del resultat del seu partit.
 -El boicot és sobre 2 pots en total, no 1 per competició.
 -Tots els vots de boicot valen igual. Es pot donar més d'un vot a un pot. Si hi ha empat entre pots, queda davant el pot amb més punts sumats entre tots els seus equips a la classificació.
@@ -105,6 +105,15 @@ Exemples, si t'actives el #guanyarOMorir en Champions:
 -El boicot és sobre 4 equips en total, no 1 per competició.
 -Tots els vots de boicot valen igual. Es pot donar més d'un vot a un equip. Si hi ha empat entre equips, queda davant l'equip que està millor en la classificació.
 -Si no hi ha cap vot, queden boicotejats els 4 equips amb més punts a la classificació.
+-Depenent de la nostra posició tenim més vots o menys. 1 vot per al primer i després cada 10 punts de diferència el jugador té un vot més. Com a màxim 4 vots.
+-Per a protegir-se del boicot se usen escuts. Cada escut protegeix un dels teus equips del boicot i per a tu sumarà igual que sempre. Com a màxim 4 escuts.
+-Amb només un escut l'equip ja està totalment protegit i sumarà punts. No es pot posar més d'un escut al mateix equip.",
+
+        "Norma #kosPosició:
+-Hi ha una votació per a boicotejar equips per posició: els 3 equips de les 2 posicions més votades no sumaran punts independentment del resultat del seu partit.
+-El boicot és sobre 6 equips en total, 2 per competició.
+-Tots els vots de boicot valen igual. Es pot donar més d'un vot a una posició. Si hi ha empat entre posicions, quede bloquejada la posició més alta en la classificació.
+-Si no hi ha cap vot, queden boicotejats els 6 equips que ocupen les 2 primeres posicions en les classificacions.
 -Depenent de la nostra posició tenim més vots o menys. 1 vot per al primer i després cada 10 punts de diferència el jugador té un vot més. Com a màxim 4 vots.
 -Per a protegir-se del boicot se usen escuts. Cada escut protegeix un dels teus equips del boicot i per a tu sumarà igual que sempre. Com a màxim 4 escuts.
 -Amb només un escut l'equip ja està totalment protegit i sumarà punts. No es pot posar més d'un escut al mateix equip.",

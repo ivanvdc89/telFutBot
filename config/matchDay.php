@@ -35,7 +35,7 @@
  * (El bot no ho pot sobreescriure mai: per web sempre s'usa la constant.)
  */
 
-define('CURRENT_MATCH_DAY', 6);
+define('CURRENT_MATCH_DAY', 7);
 
 /**
  * Darrera jornada en què es poden fer canvis d'equips.
@@ -82,12 +82,13 @@ define('ACTIONS_OPEN', false);
 
 /**
  * Quina votació està en joc esta jornada: 'doubleOrNothing' (#dobleORes),
- * 'kosAndShields' (#kosAmbEscuts), 'kosPais', 'kosPots' o '' (cap).
+ * 'kosAndShields' (#kosAmbEscuts), 'kosPaís', 'kosPot', 'kosPosició'
+ * (#kosPosició) o '' (cap).
  *
  * Els valors són els de la columna `type` de la taula actions, com el que
  * desen les accions.
  *
- * Les quatre votacions (#dobleORes i els tres boicots de KO) són accions
+ * Les cinc votacions (#dobleORes i els quatre boicots de KO) són accions
  * distintes, amb el seu comandament i el seu botó, però a cada jornada només
  * n'hi ha UNA d'activa: mai dues alhora. Eixa és la que ix al menú /accions,
  * l'única que respon i l'única que es publica i es compta. Amb la cadena buida
@@ -97,7 +98,7 @@ define('ACTIONS_OPEN', false);
  * este fitxer: una errata atura el bot i els scripts abans que deixen una
  * jornada sense votació.
  */
-define('VOTACIO_ACTIVA', 'kosAndShields');
+define('VOTACIO_ACTIVA', 'kosPosició');
 
 function currentMatchDay(): int
 {
@@ -141,7 +142,7 @@ function matchDayFromArguments(array $arguments): int
 /**
  * Valors que pot prendre VOTACIO_ACTIVA.
  */
-const VOTACIONS = ['doubleOrNothing', 'kosAndShields', 'kosPais', 'kosPots', ''];
+const VOTACIONS = ['doubleOrNothing', 'kosAndShields', 'kosPaís', 'kosPot', 'kosPosició', ''];
 
 /**
  * El valor de VOTACIO_ACTIVA, comprovat.
@@ -153,7 +154,7 @@ function votacioActiva(): string
     if (!in_array(VOTACIO_ACTIVA, VOTACIONS, true)) {
         throw new RuntimeException(
             "VOTACIO_ACTIVA no és cap votació: '" . VOTACIO_ACTIVA
-            . "' (ha de ser 'doubleOrNothing', 'kosAndShields', 'kosPais', 'kosPots' o '')"
+            . "' (ha de ser 'doubleOrNothing', 'kosAndShields', 'kosPaís', 'kosPot', 'kosPosició' o '')"
         );
     }
 

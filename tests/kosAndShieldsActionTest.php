@@ -268,7 +268,7 @@ check('un sol missatge', count($sent), 1);
 check('text', $sent[0]['text'], 'No disponible');
 
 echo "\n--- el boicot actiu és un altre ---\n";
-[$sent, $action] = runCommand(buildWorld(null), '/kos', true, 'kosPais');
+[$sent, $action] = runCommand(buildWorld(null), '/kos', true, 'kosPaís');
 check('contesta que no', $sent[0]['text'], 'No disponible');
 check('i no crea cap fila', $action->added, []);
 

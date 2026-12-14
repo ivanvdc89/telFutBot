@@ -5,18 +5,18 @@ require_once(__DIR__ . '/KosAction.php');
 use TelegramBot\Api\Types\Inline\InlineKeyboardMarkup;
 
 /**
- * Acció #kosPais (tipus kosPais).
+ * Acció #kosPaís (tipus kosPaís).
  *
  * És la votació de boicot per països: els equips dels 2 països més votats no
  * sumen punts, i cada escut protegeix un dels equips propis del boicot.
  *
- *     /kosPais               menú de països
- *     /kosPais paisos 2      la segona pàgina de països
- *     /kosPais vot Spain     registra un vot de KO a un país
- *     /kosPais escut         el menú de competicions per a posar escuts
- *     /kosPais escut CHL     els teus equips d'aquella competició per escudar
- *     /kosPais escut EQUIP   posa un escut a l'equip
- *     /kosPais borrar        esborra tots els vots i escuts
+ *     /kosPaís               menú de països
+ *     /kosPaís paisos 2      la segona pàgina de països
+ *     /kosPaís vot Spain     registra un vot de KO a un país
+ *     /kosPaís escut         el menú de competicions per a posar escuts
+ *     /kosPaís escut CHL     els teus equips d'aquella competició per escudar
+ *     /kosPaís escut EQUIP   posa un escut a l'equip
+ *     /kosPaís borrar        esborra tots els vots i escuts
  *
  * Els vots es desen a la fila d'accions del jugador com un JSON
  * {max, paisos:["Spain", ...], shields:[teamId, ...]}: el país es desa pel nom
@@ -33,7 +33,7 @@ class KosPaisAction extends KosAction
     /**
      * Valor de la columna `type` a la taula actions.
      */
-    private const ACTION_TYPE = 'kosPais';
+    private const ACTION_TYPE = 'kosPaís';
 
     /**
      * Països per pàgina: quatre files de tres botons.
@@ -48,7 +48,7 @@ class KosPaisAction extends KosAction
 
     protected static function commands(): array
     {
-        return ['/kosPais'];
+        return ['/kosPaís'];
     }
 
     protected function actionType(): string
@@ -121,7 +121,7 @@ class KosPaisAction extends KosAction
     /**
      * '‹ Anterior' i 'Següent ›', només els que tenen sentit en esta pàgina.
      *
-     * Els botons porten el comandament de sempre (/kosPais paisos N): el router
+     * Els botons porten el comandament de sempre (/kosPaís paisos N): el router
      * els torna a passar per handleModeSubCommand().
      *
      * @return array<int, array{text: string, callback_data: string}>
@@ -156,7 +156,7 @@ class KosPaisAction extends KosAction
     }
 
     /**
-     * /kosPais paisos N: canvia de pàgina i torna a mostrar el menú.
+     * /kosPaís paisos N: canvia de pàgina i torna a mostrar el menú.
      *
      * Un número fora de rang (0, 99, una lletra) es queda dins de les pàgines:
      * val més ensenyar la primera o l'última que un error.

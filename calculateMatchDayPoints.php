@@ -129,9 +129,9 @@ if ($votacioActiva === 'doubleOrNothing') {
     }
 }
 
-// Els tres boicots guarden les files amb el mateix format, però canvien què es
-// vota i, per tant, quins equips queden a 0 punts.
-$kosType = in_array($votacioActiva, ['kosAndShields', 'kosPais', 'kosPots'], true)
+// Els quatre boicots guarden les files amb el mateix format, però canvien què
+// es vota i, per tant, quins equips queden a 0 punts.
+$kosType = in_array($votacioActiva, ['kosAndShields', 'kosPaís', 'kosPot', 'kosPosició'], true)
     ? $votacioActiva
     : '';
 
@@ -143,8 +143,9 @@ $kosGroups = [];
 
 // Si #kosAmbEscuts estava obert (algú hi ha deixat la seua fila) i ningú no ha
 // votat, la norma diu que queden bloquejats els millors de la classificació.
-// Sense cap fila no es toca res: l'acció no estava en joc eixa jornada. (#kosPais
-// i #kosPots tenen la seua pròpia regla sense vots: els grups amb més punts.)
+// Sense cap fila no es toca res: l'acció no estava en joc eixa jornada. (#kosPaís
+// i #kosPot tenen la seua pròpia regla sense vots: els grups amb més punts, i
+// #kosPosició les dues primeres posicions.)
 $teamStandingPoints = count($kosRows) > 0 ? $standingsRepo->getPointsByTeam() : [];
 
 if ($kosType === 'kosAndShields') {
@@ -156,10 +157,13 @@ if ($kosType === 'kosAndShields') {
         }
     }
 } elseif ($kosType !== '') {
-    // #kosPais i #kosPots: el vot és el país o el pot, i cada grup arrossega
+    // #kosPaís i #kosPot: el vot és el país o el pot, i cada grup arrossega
     // tots els seus equips. L'empat (i el boicot sense vots) el decidix la suma
-    // de punts dels equips del grup, que calcula matchDayKosGroup().
-    $groupKey   = $kosType === 'kosPais' ? 'paisos' : 'pots';
+    // de punts dels equips del grup. #kosPosició: el vot és una posició, i
+    // cada posició arrossega els equips que l'ocupen a la classificació de la
+    // seua competició; l'empat el decidix la posició més alta. Tot això ho
+    // calcula matchDayKosGroup().
+    $groupKey   = $kosType === 'kosPaís' ? 'paisos' : ($kosType === 'kosPot' ? 'pots' : 'posicions');
     $groupVotes = [];
 
     foreach ($kosRows as $action) {
@@ -173,13 +177,13 @@ if ($kosType === 'kosAndShields') {
     // Sense cap fila l'acció no estava en joc i no hi ha boicot: no s'ha de
     // confondre amb "l'acció estava oberta i ningú no hi va votar".
     if (count($kosRows) > 0) {
-        $kosGroups = matchDayKosGroup($kosType, $groupVotes, $allTeams, $teamStandingPoints);
+        $kosGroups = matchDayKosGroup($kosType, $groupVotes, $allTeams, $teamStandingPoints, $teamRankings);
     }
 }
 
 // $teamStandingPoints només servix de boicot quan #kosAmbEscuts no té vots. Amb
-// un boicot per país o per pot, matchDayVoteResults() l'ignora i els equips
-// ixen de $kosGroups; si no, afegiria al boicot els quatre millors de la
+// un boicot per país, pot o posició, matchDayVoteResults() l'ignora i els
+// equips ixen de $kosGroups; si no, afegiria al boicot els quatre millors de la
 // classificació.
 [
     'nothingTeams' => $nothingTeams,

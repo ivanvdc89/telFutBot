@@ -9,20 +9,21 @@ use TelegramBot\Api\BotApi;
 use TelegramBot\Api\Types\Inline\InlineKeyboardMarkup;
 
 /**
- * Base dels tres boicots de KO: #kosAmbEscuts (per equips), #kosPais (per
- * països) i #kosPots (per pots).
+ * Base dels quatre boicots de KO: #kosAmbEscuts (per equips), #kosPaís (per
+ * països), #kosPot (per pots) i #kosPosició (per posicions).
  *
- * Els tres comparteixen el mateix esquelet —una fila per jugador i jornada, un
+ * Els quatre comparteixen el mateix esquelet —una fila per jugador i jornada, un
  * màxim de vots i d'escuts que surt de la classificació general, la llista de
  * vots, els escuts i l'esborrat— i només canvien què es vota:
  *
  *     /kos       ko_pot CHL_1 -> ko_vot EQUIP     /kos escut [CHL|EQUIP]
- *     /kosPais   vot Spain                        /kosPais escut [CHL|EQUIP]
- *     /kosPots   vot CHL_1                        /kosPots escut [CHL|EQUIP]
+ *     /kosPaís   vot Spain                        /kosPaís escut [CHL|EQUIP]
+ *     /kosPot   vot CHL_1                        /kosPot escut [CHL|EQUIP]
+ *     /kosPosició vot 2                        /kosPosició escut [CHL|EQUIP]
  *
  * Els vots i els escuts són dos camins separats, i per això el menú /accions
  * oferix dos botons: el del boicot (vots) i el dels escuts. Sense argument,
- * /kos, /kosPais i /kosPots mostren només què es pot votar, i el subcomandament
+ * /kos, /kosPaís, /kosPot i /kosPosició mostren només què es pot votar, i el subcomandament
  * 'escut' mostra només les competicions on es poden posar escuts.
  *
  * El que és propi de cada boicot són els ganxos: la clau del JSON on es desen
@@ -30,7 +31,7 @@ use TelegramBot\Api\Types\Inline\InlineKeyboardMarkup;
  * (menuRows) i com es valida i desa un vot (registerVote). La resta viu ací.
  *
  * NOMÉS UN BOICOT RESPON. VOTACIO_ACTIVA (config/matchDay.php) diu quin està en joc
- * eixa jornada, i els altres dos contesten "No disponible": així el jugador no
+ * eixa jornada, i els altres contesten "No disponible": així el jugador no
  * pot votar en un boicot que no toca.
  *
  * La fila la crea el bot la primera vegada que el jugador obri l'acció. 'max'
@@ -85,6 +86,15 @@ abstract class KosAction extends ActionRowAction
      * Com s'anomena el que es vota, per als avisos: 'kos', 'països' o 'pots'.
      */
     abstract protected function voteNoun(): string;
+
+    /**
+     * El nom del que es vota amb l'article, per als avisos: 'els kos',
+     * 'els països', 'els pots' o 'les posicions'.
+     */
+    protected function voteNounWithArticle(): string
+    {
+        return 'els ' . $this->voteNoun();
+    }
 
     /**
      * Títol del menú de votació.
@@ -321,8 +331,8 @@ abstract class KosAction extends ActionRowAction
     /**
      * Menú d'escuts: les competicions on es pot protegir un equip.
      *
-     * És el camí del botó "Posar escuts" de /accions (/kos escut, /kosPais escut
-     * o /kosPots escut). L'últim botó torna al menú de vots del mateix boicot.
+     * És el camí del botó "Posar escuts" de /accions (/kos escut, /kosPaís escut
+     * o /kosPosició escut). L'últim botó torna al menú de vots del mateix boicot.
      */
     protected function sendShieldMenu(): void
     {
@@ -340,8 +350,8 @@ abstract class KosAction extends ActionRowAction
      * El teclat del menú de vots: les files de menuRows().
      *
      * Els escuts no hi són: tenen el seu propi botó a /accions i el seu propi
-     * menú (/kos escut). És un ganxo perquè #kosPais hi afegix la paginació; els
-     * altres dos boicots no el toquen.
+     * menú (/kos escut). És un ganxo perquè #kosPaís hi afegix la paginació; els
+     * altres boicots no el toquen.
      */
     protected function menuKeyboard(array $data, int $maxVotes): InlineKeyboardMarkup
     {
@@ -485,7 +495,7 @@ abstract class KosAction extends ActionRowAction
     {
         $this->telegram->sendMessage(
             $this->chatId,
-            "Ja has posat el màxim d'escuts, ara pots votar els " . $this->voteNoun() . " si vols:",
+            "Ja has posat el màxim d'escuts, ara pots votar " . $this->voteNounWithArticle() . " si vols:",
             false,
             null,
             null,

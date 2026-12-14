@@ -3,33 +3,33 @@
 require_once(__DIR__ . '/KosAction.php');
 
 /**
- * Acció #kosPots (tipus kosPots).
+ * Acció #kosPot (tipus kosPot).
  *
  * És la votació de boicot per pots: els equips dels 2 pots més votats no sumen
  * punts, i cada escut protegeix un dels equips propis del boicot.
  *
- *     /kosPots             menú de pots
- *     /kosPots vot CHL_1   registra un vot de KO a un pot
- *     /kosPots escut       el menú de competicions per a posar escuts
- *     /kosPots escut CHL   els teus equips d'aquella competició per escudar
- *     /kosPots escut EQUIP posa un escut a l'equip
- *     /kosPots borrar      esborra tots els vots i escuts
+ *     /kosPot             menú de pots
+ *     /kosPot vot CHL_1   registra un vot de KO a un pot
+ *     /kosPot escut       el menú de competicions per a posar escuts
+ *     /kosPot escut CHL   els teus equips d'aquella competició per escudar
+ *     /kosPot escut EQUIP posa un escut a l'equip
+ *     /kosPot borrar      esborra tots els vots i escuts
  *
  * Els vots es desen a la fila d'accions del jugador com un JSON
  * {max, pots:[potGlobal, ...], shields:[teamId, ...]}: el pot es desa pel
  * número global (1-12) i es mostra amb l'etiqueta de competició (CHL_1), com
  * fan /equips i /data.
  */
-class KosPotsAction extends KosAction
+class KosPotAction extends KosAction
 {
     /**
      * Valor de la columna `type` a la taula actions.
      */
-    private const ACTION_TYPE = 'kosPots';
+    private const ACTION_TYPE = 'kosPot';
 
     protected static function commands(): array
     {
-        return ['/kosPots'];
+        return ['/kosPot'];
     }
 
     protected function actionType(): string

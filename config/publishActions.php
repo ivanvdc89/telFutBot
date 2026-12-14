@@ -21,9 +21,14 @@ require_once(__DIR__ . '/menus.php');
  *   - #kosAmbEscuts: els KOS_BOICOT_TEAMS equips més votats no sumen punts,
  *     tret dels qui porten escut. Si ningú no vota però l'acció estava oberta,
  *     el boicot el decidixen els equips amb més punts a la classificació.
- *   - #kosPais i #kosPots: els KOS_BOICOT_GROUPS països o pots més votats, i
+ *   - #kosPaís i #kosPot: els KOS_BOICOT_GROUPS països o pots més votats, i
  *     tots els seus equips queden a 0 punts. Si ningú no vota, els grups amb
  *     més punts sumats. L'empat el decidix eixa suma.
+ *   - #kosPosició: les KOS_BOICOT_GROUPS posicions més votades, i tots els
+ *     equips que ocupen eixes posicions a la classificació de la seua
+ *     competició queden a 0 punts (3 equips per posició, 2 posicions). Si ningú
+ *     no vota, queden les primeres posicions (1 i 2). L'empat el decidix la
+ *     posició més alta, o siga, el número més baix.
  *   - #millorFinal: la final més votada dona +6 al guanyador, la segona +2, i
  *     la menys votada -2 al perdedor.
  *
@@ -49,8 +54,9 @@ const ACTION_PUBLISH_ORDER = [
     'winOrDie',
     'doubleOrNothing',
     'kosAndShields',
-    'kosPais',
-    'kosPots',
+    'kosPaís',
+    'kosPot',
+    'kosPosició',
     'bestFinal',
     'sureToBeQualified',
 ];
@@ -64,8 +70,9 @@ const ACTION_PUBLISH_LABELS = [
     'winOrDie'          => '#guanyarOMorir',
     'doubleOrNothing'   => '#dobleORes',
     'kosAndShields'     => '#kosAmbEscuts',
-    'kosPais'           => '#kosPais',
-    'kosPots'           => '#kosPots',
+    'kosPaís'       => '#kosPaís',
+    'kosPot'         => '#kosPot',
+    'kosPosició'    => '#kosPosició',
     'bestFinal'         => '#millorFinal',
     'sureToBeQualified' => '#segurQuePasse',
 ];
@@ -83,7 +90,7 @@ const ACTION_COMPETITIONS = ['CHL', 'EUL', 'COL'];
 const KOS_BOICOT_TEAMS = 4;
 
 /**
- * Països o pots que queden boicotejats a #kosPais i #kosPots. La norma diu "els
+ * Països o pots que queden boicotejats a #kosPaís i #kosPot. La norma diu "els
  * 2 més votats", i és el mateix número que explica /normes accions.
  *
  * També és el nombre de grups que queden bloquejats si no hi ha cap vot: els de
@@ -282,7 +289,7 @@ function actionsBestTeamsByPoints(array $teamPoints, array $teamRankings, int $h
  * depenga de l'ordre dels vots.
  *
  * Si no hi ha cap vot però es passen els punts, queden els grups amb més punts
- * sumats: és el que fa #kosPais i #kosPots quan ningú no vota. Sense vots ni
+ * sumats: és el que fa #kosPaís i #kosPot quan ningú no vota. Sense vots ni
  * punts no hi ha cap grup.
  *
  * @param array<int, string|int> $votes       Un element per vot: país o pot
@@ -330,6 +337,53 @@ function actionsMostVotedGroups(array $votes, int $howMany, array $groupPoints =
 
     // array_keys() convertix les claus numèriques ('1') en enters; es tornen a
     // text perquè el grup siga sempre una cadena, com el vot.
+    return array_map('strval', array_slice(array_keys($totals), 0, max(0, $howMany)));
+}
+
+/**
+ * Les posicions més votades a #kosPosició, en ordre.
+ *
+ * Un vot és un element de $votes amb el número de posició. L'empat el decidix
+ * la posició més alta en la classificació: el número més baix va davant. Si no
+ * hi ha cap vot, queden les KOS_BOICOT_GROUPS primeres posicions (1 i 2), que
+ * són les que ocupen els 6 equips del boicot per defecte.
+ *
+ * @param array<int, string|int> $votes Un element per vot: número de posició
+ *
+ * @return array<int, string> les posicions com a text, de més a menys
+ */
+function actionsMostVotedPositions(array $votes, int $howMany): array
+{
+    $totals = [];
+
+    foreach ($votes as $vote) {
+        $position = (int) $vote;
+
+        if ($position <= 0) {
+            continue;
+        }
+
+        $totals[$position] = ($totals[$position] ?? 0) + 1;
+    }
+
+    if (count($totals) === 0) {
+        return array_map('strval', $howMany > 0 ? range(1, $howMany) : []);
+    }
+
+    uksort(
+        $totals,
+        static function ($positionA, $positionB) use ($totals): int {
+            $byVotes = $totals[$positionB] <=> $totals[$positionA];
+
+            if ($byVotes !== 0) {
+                return $byVotes;
+            }
+
+            // Mateixos vots: mana la posició més alta, la de número més baix.
+            return (int) $positionA <=> (int) $positionB;
+        }
+    );
+
     return array_map('strval', array_slice(array_keys($totals), 0, max(0, $howMany)));
 }
 
@@ -543,16 +597,26 @@ function actionsSectionText(string $type, array $data): string
         }
 
         $lines = array_merge($lines, actionsSubBlock(actionsKosBoicotText($data['boicot'] ?? [], (bool) ($data['byStandings'] ?? false))));
-    } elseif ($type === 'kosPais' || $type === 'kosPots') {
+    } elseif ($type === 'kosPaís' || $type === 'kosPot') {
         $lines = actionsVoteLines($data['vots'] ?? [], 'a');
 
         foreach ($data['escuts'] ?? [] as $shield) {
             $lines[] = '- ' . $shield['player'] . ': 1 escut a ' . $shield['team'];
         }
 
-        $noun = $type === 'kosPais' ? 'països' : 'pots';
+        $noun = $type === 'kosPaís' ? 'països' : 'pots';
         $lines = array_merge($lines, actionsSubBlock(
             actionsKosGroupBoicotText($data['boicot'] ?? [], $noun, (bool) ($data['byStandings'] ?? false))
+        ));
+    } elseif ($type === 'kosPosició') {
+        $lines = actionsVoteLines($data['vots'] ?? [], 'a la');
+
+        foreach ($data['escuts'] ?? [] as $shield) {
+            $lines[] = '- ' . $shield['player'] . ': 1 escut a ' . $shield['team'];
+        }
+
+        $lines = array_merge($lines, actionsSubBlock(
+            actionsKosPositionBoicotText($data['boicot'] ?? [], (bool) ($data['byStandings'] ?? false))
         ));
     } elseif ($type === 'bestFinal') {
         foreach ($data['votes'] ?? [] as $vote) {
@@ -680,7 +744,7 @@ function actionsKosBoicotText(array $boicot, bool $byStandings = false): array
 }
 
 /**
- * El resum de #kosPais i #kosPots: els països o pots que queden a 0 punts.
+ * El resum de #kosPaís i #kosPot: els països o pots que queden a 0 punts.
  *
  * L'equip no hi ix perquè el boicot és del grup sencer: qui vulga saber quins
  * equips queden afectats els té a la llista de dalt (els vots) i a la de dalt
@@ -703,6 +767,40 @@ function actionsKosGroupBoicotText(array $boicot, string $noun, bool $byStanding
 
     foreach ($boicot as $group) {
         $lines[] = '- ' . $group['grup'];
+    }
+
+    return $lines;
+}
+
+/**
+ * El resum de #kosPosició: les posicions que queden boicotejades.
+ *
+ * Cada posició arrossega l'equip que l'ocupa a cadascuna de les tres
+ * competicions, així que dos posicions són 6 equips (2 per competició).
+ *
+ * @param array<int, array{grup: string}> $boicot
+ * @param bool $byStandings Cert si el boicot s'ha decidit per la classificació
+ *
+ * @return array<int, string>
+ */
+function actionsKosPositionBoicotText(array $boicot, bool $byStandings = false): array
+{
+    if (count($boicot) === 0) {
+        return [];
+    }
+
+    $count = count($boicot);
+
+    if ($byStandings) {
+        $lines = [($count === 1 ? 'La primera posició' : 'Les ' . $count . ' primeres posicions')
+            . ' de la classificació (no sumen punts):'];
+    } else {
+        $lines = [($count === 1 ? 'La posició més votada' : 'Les ' . $count . ' posicions més votades')
+            . ' (no sumen punts):'];
+    }
+
+    foreach ($boicot as $position) {
+        $lines[] = '- ' . $position['grup'];
     }
 
     return $lines;
@@ -760,8 +858,8 @@ function actionsTeamName(array $teamNames, int $teamId): string
  * @param int                $minVotes         Vots de la regla de posició per a les files velles
  * @param array<int, int>    $teamRankings     [team_id => posició] de team_standings, per desempatar
  * @param array<int, int>    $teamPoints       [team_id => punts] de team_standings
- * @param array<int, string> $teamCountries    [team_id => país] per al boicot de #kosPais
- * @param array<int, int>    $teamPots         [team_id => pot global] per al boicot de #kosPots
+ * @param array<int, string> $teamCountries    [team_id => país] per al boicot de #kosPaís
+ * @param array<int, int>    $teamPots         [team_id => pot global] per al boicot de #kosPot
  */
 function actionsAnnouncement(
     array $actionRows,
@@ -782,15 +880,16 @@ function actionsAnnouncement(
         'sureToBeQualified' => [],
         'doubleOrNothing'   => ['votes' => [], 'result' => [], 'totals' => []],
         'kosAndShields'     => ['kos' => [], 'shields' => [], 'boicot' => [], 'byStandings' => false],
-        'kosPais'           => ['vots' => [], 'escuts' => [], 'boicot' => [], 'byStandings' => false],
-        'kosPots'           => ['vots' => [], 'escuts' => [], 'boicot' => [], 'byStandings' => false],
+        'kosPaís'       => ['vots' => [], 'escuts' => [], 'boicot' => [], 'byStandings' => false],
+        'kosPot'         => ['vots' => [], 'escuts' => [], 'boicot' => [], 'byStandings' => false],
+        'kosPosició'    => ['vots' => [], 'escuts' => [], 'boicot' => [], 'byStandings' => false],
         'bestFinal'         => ['votes' => [], 'ranking' => []],
     ];
 
     $doubleOrNothingVoted = [];   // ids d'equip votats, un element per vot
-    $kosVotes             = ['kosAndShields' => [], 'kosPais' => [], 'kosPots' => []];
+    $kosVotes             = ['kosAndShields' => [], 'kosPaís' => [], 'kosPot' => [], 'kosPosició' => []];
     $kosShieldedBy        = [];   // [team_id => [noms dels qui l'han protegit]]
-    $kosRowSeen           = ['kosAndShields' => false, 'kosPais' => false, 'kosPots' => false];
+    $kosRowSeen           = ['kosAndShields' => false, 'kosPaís' => false, 'kosPot' => false, 'kosPosició' => false];
     $bestFinalVotes       = [];   // [competició => vots]
 
     foreach ($actionRows as $action) {
@@ -814,21 +913,29 @@ function actionsAnnouncement(
             continue;
         }
 
-        // Els tres boicots comparteixen la fila (vots + escuts), però cada un
-        // guarda els vots en una clau pròpia: equips, països o pots.
+        // Els quatre boicots comparteixen la fila (vots + escuts), però cada un
+        // guarda els vots en una clau pròpia: equips, països, pots o posicions.
         if (isset($kosVotes[$type])) {
             $kosRowSeen[$type] = true;
-            $voteKey           = $type === 'kosAndShields' ? 'kos' : ($type === 'kosPais' ? 'paisos' : 'pots');
+            $voteKey           = match ($type) {
+                'kosAndShields' => 'kos',
+                'kosPaís'       => 'paisos',
+                'kosPot'         => 'pots',
+                'kosPosició'    => 'posicions',
+            };
             $listKey           = $type === 'kosAndShields' ? 'kos' : 'vots';
             $shieldKey         = $type === 'kosAndShields' ? 'shields' : 'escuts';
 
             foreach ($data[$voteKey] ?? [] as $vote) {
-                if ($type === 'kosPots') {
+                if ($type === 'kosPot') {
                     $vote    = (int) $vote;
                     $display = potMenuLabel(potLabel($vote));
-                } elseif ($type === 'kosPais') {
+                } elseif ($type === 'kosPaís') {
                     $vote    = (string) $vote;
                     $display = $vote;
+                } elseif ($type === 'kosPosició') {
+                    $vote    = (int) $vote;
+                    $display = 'posició ' . $vote;
                 } else {
                     $vote    = (int) $vote;
                     $display = actionsTeamName($teamNames, $vote);
@@ -950,7 +1057,7 @@ function actionsAnnouncement(
 
     $announcement['kosAndShields']['byStandings'] = $kosByStandings;
 
-    // El boicot de #kosPais: cada país suma els punts de tots els seus equips, i
+    // El boicot de #kosPaís: cada país suma els punts de tots els seus equips, i
     // eixa suma decidix l'empat i, si no hi ha vots, quins dos països queden.
     $paisPoints = [];
 
@@ -964,18 +1071,18 @@ function actionsAnnouncement(
         $paisPoints[$country] = ($paisPoints[$country] ?? 0) + ($teamPoints[(int) $teamId] ?? 0);
     }
 
-    $kosPaisPoints   = $kosRowSeen['kosPais'] ? $paisPoints : [];
-    $paisByStandings = $kosRowSeen['kosPais']
-        && count($kosVotes['kosPais']) === 0
+    $kosPaisPoints   = $kosRowSeen['kosPaís'] ? $paisPoints : [];
+    $paisByStandings = $kosRowSeen['kosPaís']
+        && count($kosVotes['kosPaís']) === 0
         && count($paisPoints) > 0;
 
-    foreach (actionsMostVotedGroups($kosVotes['kosPais'], KOS_BOICOT_GROUPS, $kosPaisPoints) as $pais) {
-        $announcement['kosPais']['boicot'][] = ['grup' => $pais];
+    foreach (actionsMostVotedGroups($kosVotes['kosPaís'], KOS_BOICOT_GROUPS, $kosPaisPoints) as $pais) {
+        $announcement['kosPaís']['boicot'][] = ['grup' => $pais];
     }
 
-    $announcement['kosPais']['byStandings'] = $paisByStandings;
+    $announcement['kosPaís']['byStandings'] = $paisByStandings;
 
-    // El boicot de #kosPots: igual, però el grup és el pot global i es mostra
+    // El boicot de #kosPot: igual, però el grup és el pot global i es mostra
     // amb l'etiqueta de la competició (CHL 1, EUL 3...).
     $potPoints = [];
 
@@ -989,16 +1096,44 @@ function actionsAnnouncement(
         $potPoints[$pot] = ($potPoints[$pot] ?? 0) + ($teamPoints[(int) $teamId] ?? 0);
     }
 
-    $kosPotsPoints   = $kosRowSeen['kosPots'] ? $potPoints : [];
-    $potsByStandings = $kosRowSeen['kosPots']
-        && count($kosVotes['kosPots']) === 0
+    $kosPotPoints   = $kosRowSeen['kosPot'] ? $potPoints : [];
+    $potsByStandings = $kosRowSeen['kosPot']
+        && count($kosVotes['kosPot']) === 0
         && count($potPoints) > 0;
 
-    foreach (actionsMostVotedGroups($kosVotes['kosPots'], KOS_BOICOT_GROUPS, $kosPotsPoints) as $pot) {
-        $announcement['kosPots']['boicot'][] = ['grup' => potMenuLabel(potLabel((int) $pot))];
+    foreach (actionsMostVotedGroups($kosVotes['kosPot'], KOS_BOICOT_GROUPS, $kosPotPoints) as $pot) {
+        $announcement['kosPot']['boicot'][] = ['grup' => potMenuLabel(potLabel((int) $pot))];
     }
 
-    $announcement['kosPots']['byStandings'] = $potsByStandings;
+    $announcement['kosPot']['byStandings'] = $potsByStandings;
+
+    // El boicot de #kosPosició: les posicions més votades, i tots els equips
+    // que ocupen eixa posició a la seua competició queden a 0 punts. Si ningú no
+    // ha votat, queden les primeres posicions (1 i 2). L'empat el decidix la
+    // posició més alta (el número més baix), no els punts dels equips.
+    $positionTeams = [];
+
+    foreach ($teamRankings as $teamId => $ranking) {
+        $ranking = (int) $ranking;
+
+        if ($ranking <= 0) {
+            continue;
+        }
+
+        $positionTeams[(string) $ranking][] = (int) $teamId;
+    }
+
+    $positionsByStandings = $kosRowSeen['kosPosició']
+        && count($kosVotes['kosPosició']) === 0
+        && count($positionTeams) > 0;
+
+    if (count($kosVotes['kosPosició']) > 0 || $positionsByStandings) {
+        foreach (actionsMostVotedPositions($kosVotes['kosPosició'], KOS_BOICOT_GROUPS) as $position) {
+            $announcement['kosPosició']['boicot'][] = ['grup' => 'Posició ' . $position];
+        }
+    }
+
+    $announcement['kosPosició']['byStandings'] = $positionsByStandings;
 
     // El rànquing de #millorFinal.
     if (count($bestFinalVotes) > 0) {
@@ -1022,10 +1157,14 @@ function actionsAnnouncement(
  *                       'shields' => [['player' => .., 'team' => ..], ...],
  *                       'boicot' => [['team' => 'Bayern', 'shieldedBy' => ['Ivan']], ...],
  *                       'byStandings' => false]
- *   - 'kosPais', 'kosPots': ['vots' => [['player' => .., 'team' => 'Spain'], ...],
+ *   - 'kosPaís', 'kosPot': ['vots' => [['player' => .., 'team' => 'Spain'], ...],
  *                            'escuts' => [['player' => .., 'team' => ..], ...],
  *                            'boicot' => [['grup' => 'Spain'], ...],
  *                            'byStandings' => false]
+ *   - 'kosPosició': ['vots' => [['player' => .., 'team' => 'posició 1'], ...],
+ *                       'escuts' => [['player' => .., 'team' => ..], ...],
+ *                       'boicot' => [['grup' => 'Posició 1'], ...],
+ *                       'byStandings' => false]
  *   - 'bestFinal': ['votes' => [['player' => .., 'competition' => 'CHL', 'votes' => 4], ...],
  *                   'ranking' => ['CHL' => 7, 'EUL' => 4, 'COL' => 0]]
  */

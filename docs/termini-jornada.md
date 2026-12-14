@@ -129,11 +129,11 @@ interruptor: amb les accions tancades responen "No disponible".
 A `config/matchDay.php`:
 
 ```php
-define('VOTACIO_ACTIVA', 'kosPais');   // o 'doubleOrNothing', 'kosAndShields', 'kosPots', o ''
+define('VOTACIO_ACTIVA', 'kosPosició');   // o 'doubleOrNothing', 'kosAndShields', 'kosPaís', 'kosPot', o ''
 ```
 
 Cada jornada es juga **una sola votació**: o `#dobleORes` (`doubleOrNothing`) o
-un dels tres boicots de KO (`#kosAmbEscuts`, `#kosPais`, `#kosPots`). Mai dues
+un dels quatre boicots de KO (`#kosAmbEscuts`, `#kosPaís`, `#kosPot`, `#kosPosició`). Mai dues
 alhora. La votació activa és la que ix al menú `/accions`, l'única que respon i
 l'única que es publica i es compta; les altres contesten "No disponible" i les
 seues files, si n'hi ha, s'ignoren. Els valors són els `type` de la taula
@@ -204,9 +204,10 @@ calcula res**: no ha de cobrar el cost d'un canvi que no s'ha aplicat. Primer
 pot traure amb `/substitució remove`.
 
 `calculateTeamStandings.php` també ha d'anar abans de `calculateMatchDayPoints.php`
-i de `publishActions.php`: els empats de vots de `#dobleORes` i de
-`#kosAmbEscuts` es resolen amb la posició de `team_standings`. Si la taula encara
-no té files, l'empat es queda amb l'ordre en què s'ha votat.
+i de `publishActions.php`: els empats de vots de `#dobleORes`, `#kosAmbEscuts` i
+`#kosPosició` es resolen amb la posició de `team_standings` (i `#kosPosició`
+hi busca els equips de cada posició). Si la taula encara no té files, l'empat es
+queda amb l'ordre en què s'ha votat.
 
 > **Tanca les accions abans de calcular els punts.** Si `ACTIONS_OPEN` encara és
 > `true` quan executes `calculateMatchDayPoints.php`, un vot que arribe després

@@ -129,7 +129,7 @@ function seasonActionUsageText(array $uses): string
  * El comandament del boicot de KO que toca, a partir del seu tipus.
  *
  * El tipus és el de la taula actions (VOTACIO_ACTIVA); el comandament és el que el
- * jugador escriu o el botó que polsa. Els tres boicots són accions distintes i
+ * jugador escriu o el botó que polsa. Els quatre boicots són accions distintes i
  * tenen el seu propi botó: no hi ha un /kos amb maneres.
  *
  * @return string El comandament, o cadena buida si el tipus no és cap boicot.
@@ -138,8 +138,9 @@ function kosCommand(string $kosActive): string
 {
     return match ($kosActive) {
         'kosAndShields' => '/kos',
-        'kosPais'       => '/kosPais',
-        'kosPots'       => '/kosPots',
+        'kosPaís'       => '/kosPaís',
+        'kosPot'        => '/kosPot',
+        'kosPosició'    => '/kosPosició',
         default         => '',
     };
 }
@@ -157,8 +158,9 @@ function kosShieldCommand(string $kosActive): string
 {
     return match ($kosActive) {
         'kosAndShields' => '/kos escut',
-        'kosPais'       => '/kosPais escut',
-        'kosPots'       => '/kosPots escut',
+        'kosPaís'       => '/kosPaís escut',
+        'kosPot'        => '/kosPot escut',
+        'kosPosició'    => '/kosPosició escut',
         default         => '',
     };
 }

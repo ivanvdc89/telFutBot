@@ -77,12 +77,15 @@ const MENU_LABELS = [
     '/kos'                => 'KO amb escuts',
     '/kos escut'          => 'Posar escuts',
     '/kos borrar'         => 'Esborrar vots i escuts',
-    '/kosPais'            => 'KO per països',
-    '/kosPais escut'      => 'Posar escuts',
-    '/kosPais borrar'     => 'Esborrar vots i escuts',
-    '/kosPots'            => 'KO per pots',
-    '/kosPots escut'      => 'Posar escuts',
-    '/kosPots borrar'     => 'Esborrar vots i escuts',
+    '/kosPaís'           => 'KO per països',
+    '/kosPaís escut'     => 'Posar escuts',
+    '/kosPaís borrar'    => 'Esborrar vots i escuts',
+    '/kosPot'             => 'KO per pots',
+    '/kosPot escut'       => 'Posar escuts',
+    '/kosPot borrar'      => 'Esborrar vots i escuts',
+    '/kosPosició'        => 'KO per posició',
+    '/kosPosició escut'  => 'Posar escuts',
+    '/kosPosició borrar' => 'Esborrar vots i escuts',
     '/segurQuePasse Borrar' => 'Borrar l\'aposta',
     '/millorFinal borrar' => 'Borrar el vot',
 ];
@@ -136,15 +139,15 @@ function menuLabel(string $command): string
         return 'Final ' . substr($command, strlen('/millorFinal '));
     }
 
-    // Els tres boicots tenen el mateix escut: "Escut CHL" o "Escut Arsenal".
-    foreach (['/kos escut ', '/kosPais escut ', '/kosPots escut '] as $prefix) {
+    // Els quatre boicots tenen el mateix escut: "Escut CHL" o "Escut Arsenal".
+    foreach (['/kos escut ', '/kosPaís escut ', '/kosPot escut ', '/kosPosició escut '] as $prefix) {
         if (str_starts_with($command, $prefix)) {
             return 'Escut ' . substr($command, strlen($prefix));
         }
     }
 
     // Els menús que trien un pot.
-    foreach (['/data pot ', '/dobleORes pot ', '/kos ko_pot ', '/kosPots vot '] as $prefix) {
+    foreach (['/data pot ', '/dobleORes pot ', '/kos ko_pot ', '/kosPot vot '] as $prefix) {
         if (str_starts_with($command, $prefix)) {
             return potMenuLabel(substr($command, strlen($prefix)));
         }
@@ -154,8 +157,12 @@ function menuLabel(string $command): string
         return 'KO: ' . substr($command, strlen('/kos ko_vot '));
     }
 
-    if (str_starts_with($command, '/kosPais vot ')) {
-        return 'KO: ' . substr($command, strlen('/kosPais vot '));
+    if (str_starts_with($command, '/kosPaís vot ')) {
+        return 'KO: ' . substr($command, strlen('/kosPaís vot '));
+    }
+
+    if (str_starts_with($command, '/kosPosició vot ')) {
+        return 'Posició ' . substr($command, strlen('/kosPosició vot '));
     }
 
     // /out pot ser un equip o un forat buit (CHL_Pot_1).

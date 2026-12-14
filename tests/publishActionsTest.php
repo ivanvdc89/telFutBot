@@ -39,8 +39,9 @@ check('tres', actionsJoinNames(['Arsenal', 'Roma', 'Ajax']), 'Arsenal, Roma i Aj
 echo "\n--- etiquetes ---\n";
 check('malDia', actionLabel('badDay'), '#malDia');
 check('kosAmbEscuts', actionLabel('kosAndShields'), '#kosAmbEscuts');
-check('kosPais', actionLabel('kosPais'), '#kosPais');
-check('kosPots', actionLabel('kosPots'), '#kosPots');
+check('kosPaís', actionLabel('kosPaís'), '#kosPaís');
+check('kosPot', actionLabel('kosPot'), '#kosPot');
+check('kosPosició', actionLabel('kosPosició'), '#kosPosició');
 check('un tipus desconegut es queda tal qual', actionLabel('foo'), 'foo');
 
 // ---------- recomptes ----------
@@ -71,7 +72,7 @@ check(
 );
 check('sense classificació no s\'inventa res', actionsMostVotedTeams([], 4, [], []), []);
 
-echo "\n--- els grups més votats (#kosPais i #kosPots) ---\n";
+echo "\n--- els grups més votats (#kosPaís i #kosPot) ---\n";
 check('de més a menys', actionsMostVotedGroups(['Spain', 'Spain', 'England'], 2), ['Spain', 'England']);
 check(
     'empat de vots: mana la suma de punts',
@@ -538,15 +539,15 @@ $announcementKosNoRows = actionsAnnouncement([], [], $playerNames, $teamNames, $
 check('sense fila no hi ha boicot', $announcementKosNoRows['kosAndShields']['boicot'], []);
 check('ni text', actionsPublishText(3, $announcementKosNoRows), '');
 
-echo "\n--- #kosPais: els vots i el boicot per país ---\n";
+echo "\n--- #kosPaís: els vots i el boicot per país ---\n";
 $teamCountries = [10 => 'Spain', 4 => 'Germany', 86 => 'Italy', 82 => 'Netherlands', 39 => 'Spain'];
 $teamPots      = [10 => 1, 4 => 1, 86 => 5, 82 => 5, 39 => 9];
 $teamPoints    = [10 => 9, 4 => 7, 86 => 5, 82 => 3, 39 => 1];
 
 $announcementPais = actionsAnnouncement(
     [
-        ['player_id' => 7, 'type' => 'kosPais', 'data' => json_encode(['max' => 4, 'paisos' => ['Spain', 'Italy'], 'shields' => [4]])],
-        ['player_id' => 8, 'type' => 'kosPais', 'data' => json_encode(['max' => 2, 'paisos' => ['Spain'], 'shields' => []])],
+        ['player_id' => 7, 'type' => 'kosPaís', 'data' => json_encode(['max' => 4, 'paisos' => ['Spain', 'Italy'], 'shields' => [4]])],
+        ['player_id' => 8, 'type' => 'kosPaís', 'data' => json_encode(['max' => 2, 'paisos' => ['Spain'], 'shields' => []])],
     ],
     [],
     $playerNames,
@@ -558,17 +559,17 @@ $announcementPais = actionsAnnouncement(
     $teamCountries,
     $teamPots
 );
-check('els vots', $announcementPais['kosPais']['vots'], [
+check('els vots', $announcementPais['kosPaís']['vots'], [
     ['player' => 'Ivan', 'team' => 'Spain'],
     ['player' => 'Ivan', 'team' => 'Italy'],
     ['player' => 'Marta', 'team' => 'Spain'],
 ]);
-check('els escuts', $announcementPais['kosPais']['escuts'], [['player' => 'Ivan', 'team' => 'Bayern']]);
-check('els 2 països més votats', array_column($announcementPais['kosPais']['boicot'], 'grup'), ['Spain', 'Italy']);
+check('els escuts', $announcementPais['kosPaís']['escuts'], [['player' => 'Ivan', 'team' => 'Bayern']]);
+check('els 2 països més votats', array_column($announcementPais['kosPaís']['boicot'], 'grup'), ['Spain', 'Italy']);
 check(
     'el text',
     actionsPublishText(4, $announcementPais),
-    "Accions de la jornada 4:\n\n#kosPais"
+    "Accions de la jornada 4:\n\n#kosPaís"
     . "\n- Ivan: 1 vot a Spain"
     . "\n- Ivan: 1 vot a Italy"
     . "\n- Marta: 1 vot a Spain"
@@ -577,9 +578,9 @@ check(
     . "\n- Spain\n- Italy"
 );
 
-echo "\n--- #kosPais sense vots: mana la classificació ---\n";
+echo "\n--- #kosPaís sense vots: mana la classificació ---\n";
 $announcementPaisZero = actionsAnnouncement(
-    [['player_id' => 7, 'type' => 'kosPais', 'data' => json_encode(['max' => 4, 'paisos' => [], 'shields' => []])]],
+    [['player_id' => 7, 'type' => 'kosPaís', 'data' => json_encode(['max' => 4, 'paisos' => [], 'shields' => []])]],
     [],
     $playerNames,
     $teamNames,
@@ -590,18 +591,18 @@ $announcementPaisZero = actionsAnnouncement(
     $teamCountries,
     $teamPots
 );
-check('queda marcat', $announcementPaisZero['kosPais']['byStandings'], true);
-check('els 2 amb més punts', array_column($announcementPaisZero['kosPais']['boicot'], 'grup'), ['Spain', 'Germany']);
+check('queda marcat', $announcementPaisZero['kosPaís']['byStandings'], true);
+check('els 2 amb més punts', array_column($announcementPaisZero['kosPaís']['boicot'], 'grup'), ['Spain', 'Germany']);
 check(
     'el text',
     actionsPublishText(5, $announcementPaisZero),
-    "Accions de la jornada 5:\n\n#kosPais\n\nEls 2 països amb més punts (no sumen punts):"
+    "Accions de la jornada 5:\n\n#kosPaís\n\nEls 2 països amb més punts (no sumen punts):"
     . "\n- Spain\n- Germany"
 );
 
-echo "\n--- #kosPots: els vots i el boicot per pot ---\n";
+echo "\n--- #kosPot: els vots i el boicot per pot ---\n";
 $announcementPots = actionsAnnouncement(
-    [['player_id' => 7, 'type' => 'kosPots', 'data' => json_encode(['max' => 4, 'pots' => [1, 1, 5], 'shields' => []])]],
+    [['player_id' => 7, 'type' => 'kosPot', 'data' => json_encode(['max' => 4, 'pots' => [1, 1, 5], 'shields' => []])]],
     [],
     $playerNames,
     $teamNames,
@@ -612,16 +613,114 @@ $announcementPots = actionsAnnouncement(
     $teamCountries,
     $teamPots
 );
-check('els 2 pots més votats', array_column($announcementPots['kosPots']['boicot'], 'grup'), ['CHL 1', 'EUL 1']);
+check('els 2 pots més votats', array_column($announcementPots['kosPot']['boicot'], 'grup'), ['CHL 1', 'EUL 1']);
 check(
     'el text',
     actionsPublishText(6, $announcementPots),
-    "Accions de la jornada 6:\n\n#kosPots"
+    "Accions de la jornada 6:\n\n#kosPot"
     . "\n- Ivan: 2 vots a CHL 1"
     . "\n- Ivan: 1 vot a EUL 1"
     . "\n\nEls 2 pots més votats (no sumen punts):"
     . "\n- CHL 1\n- EUL 1"
 );
+
+echo "\n--- #kosPosició: els vots i el boicot per posició ---\n";
+$positionRankings = [
+    10 => 1, 4 => 2,
+    86 => 1, 82 => 2,
+    39 => 1,
+];
+$announcementPositions = actionsAnnouncement(
+    [
+        ['player_id' => 7, 'type' => 'kosPosició', 'data' => json_encode(['max' => 4, 'posicions' => [1, 1, 2], 'shields' => [4]])],
+        ['player_id' => 8, 'type' => 'kosPosició', 'data' => json_encode(['max' => 2, 'posicions' => [3], 'shields' => []])],
+    ],
+    [],
+    $playerNames,
+    $teamNames,
+    $teamCompetitions,
+    1,
+    $positionRankings
+);
+check('els vots', $announcementPositions['kosPosició']['vots'], [
+    ['player' => 'Ivan', 'team' => 'posició 1'],
+    ['player' => 'Ivan', 'team' => 'posició 1'],
+    ['player' => 'Ivan', 'team' => 'posició 2'],
+    ['player' => 'Marta', 'team' => 'posició 3'],
+]);
+check('els escuts', $announcementPositions['kosPosició']['escuts'], [['player' => 'Ivan', 'team' => 'Bayern']]);
+check('les 2 posicions més votades', array_column($announcementPositions['kosPosició']['boicot'], 'grup'), ['Posició 1', 'Posició 2']);
+check(
+    'el text',
+    actionsPublishText(7, $announcementPositions),
+    "Accions de la jornada 7:\n\n#kosPosició"
+    . "\n- Ivan: 2 vots a la posició 1"
+    . "\n- Ivan: 1 vot a la posició 2"
+    . "\n- Marta: 1 vot a la posició 3"
+    . "\n- Ivan: 1 escut a Bayern"
+    . "\n\nLes 2 posicions més votades (no sumen punts):"
+    . "\n- Posició 1"
+    . "\n- Posició 2"
+);
+
+echo "\n--- #kosPosició: l'empat el decidix la posició més alta ---\n";
+$announcementPositionTie = actionsAnnouncement(
+    [['player_id' => 7, 'type' => 'kosPosició', 'data' => json_encode(['max' => 4, 'posicions' => [3, 2, 1], 'shields' => []])]],
+    [],
+    $playerNames,
+    $teamNames,
+    $teamCompetitions,
+    1,
+    $positionRankings
+);
+check(
+    'empat a 1 vot: entren la 1 i la 2',
+    array_column($announcementPositionTie['kosPosició']['boicot'], 'grup'),
+    ['Posició 1', 'Posició 2']
+);
+
+echo "\n--- #kosPosició sense vots: les primeres posicions ---\n";
+$announcementPositionsZero = actionsAnnouncement(
+    [['player_id' => 7, 'type' => 'kosPosició', 'data' => json_encode(['max' => 4, 'posicions' => [], 'shields' => []])]],
+    [],
+    $playerNames,
+    $teamNames,
+    $teamCompetitions,
+    1,
+    $positionRankings
+);
+check('queda marcat', $announcementPositionsZero['kosPosició']['byStandings'], true);
+check('les posicions 1 i 2', array_column($announcementPositionsZero['kosPosició']['boicot'], 'grup'), ['Posició 1', 'Posició 2']);
+check(
+    'el text',
+    actionsPublishText(8, $announcementPositionsZero),
+    "Accions de la jornada 8:\n\n#kosPosició\n\nLes 2 primeres posicions de la classificació (no sumen punts):"
+    . "\n- Posició 1\n- Posició 2"
+);
+
+echo "\n--- #kosPosició amb un sol vot ---\n";
+$announcementPositionOne = actionsAnnouncement(
+    [['player_id' => 7, 'type' => 'kosPosició', 'data' => json_encode(['max' => 4, 'posicions' => [2], 'shields' => []])]],
+    [],
+    $playerNames,
+    $teamNames,
+    $teamCompetitions,
+    1,
+    $positionRankings
+);
+check(
+    'el text en singular',
+    actionsPublishText(8, $announcementPositionOne),
+    "Accions de la jornada 8:\n\n#kosPosició"
+    . "\n- Ivan: 1 vot a la posició 2"
+    . "\n\nLa posició més votada (no sumen punts):"
+    . "\n- Posició 2"
+);
+
+echo "\n--- #kosPosició sense cap fila no hi ha boicot ---\n";
+$announcementPositionsNoRows = actionsAnnouncement([], [], $playerNames, $teamNames, $teamCompetitions, 1, $positionRankings);
+check('sense boicot', $announcementPositionsNoRows['kosPosició']['boicot'], []);
+check('ni text', actionsPublishText(8, $announcementPositionsNoRows), '');
 
 echo "\n--- un #millorFinal amb una competició que no toca ---\n";
 $rareFinal = actionsAnnouncement(

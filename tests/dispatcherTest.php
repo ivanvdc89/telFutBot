@@ -144,6 +144,11 @@ class FakePlayer extends Player
     {
         return array_values($this->players);
     }
+
+    public function getPlayersPoints(): array
+    {
+        return [];
+    }
 }
 
 class FakeTeam extends Team
@@ -154,9 +159,16 @@ class FakeTeam extends Team
     public array $teamsByPlayer = [];
     public array $added         = [];
 
+    public array $positions = [1, 2, 3, 4, 5];
+
     public function getTeamsByPot($pot)
     {
         return $this->teamsByPot[$pot] ?? [];
+    }
+
+    public function getPositions(): array
+    {
+        return $this->positions;
     }
 
     public function getTeamsByPlayerId($playerId)
@@ -199,6 +211,16 @@ class FakeAction extends Action
             fn($row) => $row['player_id'] === $playerId && $row['type'] === $type
         ));
     }
+
+    public function getActionsByPlayerId(int $playerId, int $matchDay, string $type)
+    {
+        return array_values(array_filter(
+            $this->rows,
+            fn($row) => $row['player_id'] === $playerId
+                && (int) $row['match_day'] === $matchDay
+                && $row['type'] === $type
+        ));
+    }
 }
 
 class FakeMatchDayPlayerPoint extends MatchDayPlayerPoint
@@ -222,12 +244,13 @@ function team(int $id, string $name, string $country, int $pot): array
 function buildWorld(
     bool $substitutionsOpen = true,
     bool $actionsOpen = false,
-    string $votacioActiva = 'kosPais'
+    string $votacioActiva = 'kosPaís'
 ): array
 {
     $bot    = new FakeBot();
     $player = new FakePlayer();
     $team   = new FakeTeam();
+    $action = new FakeAction();
 
     $pot1 = [
         team(101, 'EquipA', 'Spain', 1),
@@ -251,7 +274,7 @@ function buildWorld(
         $player,
         $team,
         new FakeSubstitution(),
-        new FakeAction(),
+        $action,
         new FakeMatchDayPlayerPoint(),
         2,
         15,
@@ -260,7 +283,7 @@ function buildWorld(
         $votacioActiva
     );
 
-    return [$bot, $player, $team, $dispatcher];
+    return [$bot, $player, $team, $dispatcher, $action];
 }
 
 $failures = 0;
@@ -310,7 +333,7 @@ $dispatcher->dispatch(['/accions'], CHAT_ID);
 check(
     'les tres accions, els dos botons del boicot i el comptador',
     $bot->sent[0]['keyboard'],
-    [['/malDia', '/socElMillor', '/guanyarOMorir'], ['/kosPais', '/kosPais escut'], ['/comptador']]
+    [['/malDia', '/socElMillor', '/guanyarOMorir'], ['/kosPaís', '/kosPaís escut'], ['/comptador']]
 );
 
 echo "\n--- /accions en la jornada de #dobleORes ---\n";
@@ -323,23 +346,23 @@ check(
 );
 
 echo "\n--- /accions amb el boicot per països ---\n";
-[$bot, , , $dispatcher] = buildWorld(false, true, 'kosPais');
+[$bot, , , $dispatcher] = buildWorld(false, true, 'kosPaís');
 $dispatcher->dispatch(['/accions'], CHAT_ID);
-check('els botons són els del boicot actiu', $bot->sent[0]['keyboard'][1], ['/kosPais', '/kosPais escut']);
+check('els botons són els del boicot actiu', $bot->sent[0]['keyboard'][1], ['/kosPaís', '/kosPaís escut']);
 
 echo "\n--- un boicot que no està en joc no respon ---\n";
-[$bot, $player, , $dispatcher] = buildWorld(false, true, 'kosPais');
+[$bot, $player, , $dispatcher] = buildWorld(false, true, 'kosPaís');
 $player->players[CHAT_ID] = ['id' => 7, 'chat_id' => CHAT_ID, 'name' => 'Tester'];
 $dispatcher->dispatch(['/kos'], CHAT_ID);
 check('diu que no', $bot->sent[0]['text'], 'No disponible');
 
 [$bot, $player, , $dispatcher] = buildWorld(false, true, 'kosAndShields');
 $player->players[CHAT_ID] = ['id' => 7, 'chat_id' => CHAT_ID, 'name' => 'Tester'];
-$dispatcher->dispatch(['/kosPots'], CHAT_ID);
+$dispatcher->dispatch(['/kosPot'], CHAT_ID);
 check('i el mateix amb els pots', $bot->sent[0]['text'], 'No disponible');
 
 echo "\n--- una jornada de KO: #dobleORes no respon ---\n";
-[$bot, $player, , $dispatcher] = buildWorld(false, true, 'kosPais');
+[$bot, $player, , $dispatcher] = buildWorld(false, true, 'kosPaís');
 $player->players[CHAT_ID] = ['id' => 7, 'chat_id' => CHAT_ID, 'name' => 'Tester'];
 $dispatcher->dispatch(['/dobleORes'], CHAT_ID);
 check('diu que no', $bot->sent[0]['text'], 'No disponible');
@@ -347,8 +370,27 @@ check('diu que no', $bot->sent[0]['text'], 'No disponible');
 echo "\n--- una jornada de #dobleORes: els KOs no responen ---\n";
 [$bot, $player, , $dispatcher] = buildWorld(false, true, 'doubleOrNothing');
 $player->players[CHAT_ID] = ['id' => 7, 'chat_id' => CHAT_ID, 'name' => 'Tester'];
-$dispatcher->dispatch(['/kosPais'], CHAT_ID);
+$dispatcher->dispatch(['/kosPaís'], CHAT_ID);
 check('diu que no', $bot->sent[0]['text'], 'No disponible');
+
+echo "\n--- /kosPosició amb la votació activa ---\n";
+[$bot, $player, , $dispatcher, $action] = buildWorld(false, true, 'kosPosició');
+$player->players[CHAT_ID] = ['id' => 7, 'chat_id' => CHAT_ID, 'name' => 'Tester'];
+$action->rows = [[
+    'id'        => 53,
+    'player_id' => 7,
+    'match_day' => 2,
+    'type'      => 'kosPosició',
+    'data'      => json_encode(['max' => 1, 'posicions' => [], 'shields' => []]),
+]];
+$dispatcher->dispatch(['/kosPosició'], CHAT_ID);
+check('mostra les posicions', $bot->sent[0]['text'], 'Posicions disponibles:');
+check('amb els botons de les posicions', $bot->sent[0]['keyboard'][0], [
+    '/kosPosició vot 1',
+    '/kosPosició vot 2',
+    '/kosPosició vot 3',
+    '/kosPosició vot 4',
+]);
 
 echo "\n--- /accions sense res obert ---\n";
 [$bot, , , $dispatcher] = buildWorld(false, false);

@@ -33,7 +33,7 @@ class Team extends Connection {
      * Els països que tenen algun equip, sense repetir i ordenats per la suma de
      * punts dels seus equips a la classificació (de més a menys).
      *
-     * És la llista de /kosPais: es vota el país, no l'equip, i els primers
+     * És la llista de /kosPaís: es vota el país, no l'equip, i els primers
      * botons són els països que més punts han fet, que és el que ajuda a triar.
      * Si dos països sumen el mateix, mana el nom.
      *
@@ -58,6 +58,32 @@ class Team extends Connection {
             static fn(array $row): string => (string) $row['country'],
             $sql->fetchAll(pdo::FETCH_ASSOC)
         );
+    }
+
+    /**
+     * Les posicions que es poden votar a #kosPosició.
+     *
+     * La posició és la de la classificació dins de cada competició, i les tres
+     * competicions tenen pràcticament els mateixos equips. Es poden votar de
+     * l'1 fins al total d'equips de la competició més gran; si una competició
+     * en té un menys, eixa posició no hi tindrà equip.
+     *
+     * @return array<int, int>
+     */
+    public function getPositions(): array
+    {
+        $connection = parent::connect();
+        parent::set_names();
+        $sql = "select competition, count(*) as total from teams group by competition;";
+        $stmt = $connection->prepare($sql);
+        $stmt->execute();
+
+        $max = 0;
+        foreach ($stmt->fetchAll(pdo::FETCH_ASSOC) as $row) {
+            $max = max($max, (int) $row['total']);
+        }
+
+        return $max > 0 ? range(1, $max) : [];
     }
 
     public function getCountPlayerTeamsByPot($pot){

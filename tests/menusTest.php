@@ -65,14 +65,19 @@ check('un KO porta el nom de l\'equip', menuLabel('/kos ko_vot RealMadrid'), 'KO
 check('el botó d\'escuts del KO', menuLabel('/kos escut'), 'Posar escuts');
 check('un escut de competició', menuLabel('/kos escut EUL'), 'Escut EUL');
 check('un escut d\'equip', menuLabel('/kos escut OwnedPot1'), 'Escut OwnedPot1');
-check('el boicot per països', menuLabel('/kosPais'), 'KO per països');
-check('el botó d\'escuts del boicot per països', menuLabel('/kosPais escut'), 'Posar escuts');
-check('el boicot per pots', menuLabel('/kosPots'), 'KO per pots');
-check('el botó d\'escuts del boicot per pots', menuLabel('/kosPots escut'), 'Posar escuts');
-check('un vot a un país', menuLabel('/kosPais vot Spain'), 'KO: Spain');
-check('un vot a un pot', menuLabel('/kosPots vot CHL_1'), 'CHL 1');
-check('un escut del boicot per països', menuLabel('/kosPais escut CHL'), 'Escut CHL');
-check('esborrar el boicot per pots', menuLabel('/kosPots borrar'), 'Esborrar vots i escuts');
+check('el boicot per països', menuLabel('/kosPaís'), 'KO per països');
+check('el botó d\'escuts del boicot per països', menuLabel('/kosPaís escut'), 'Posar escuts');
+check('el boicot per pots', menuLabel('/kosPot'), 'KO per pots');
+check('el botó d\'escuts del boicot per pots', menuLabel('/kosPot escut'), 'Posar escuts');
+check('el boicot per posició', menuLabel('/kosPosició'), 'KO per posició');
+check('el botó d\'escuts del boicot per posició', menuLabel('/kosPosició escut'), 'Posar escuts');
+check('un vot a un país', menuLabel('/kosPaís vot Spain'), 'KO: Spain');
+check('un vot a un pot', menuLabel('/kosPot vot CHL_1'), 'CHL 1');
+check('un vot a una posició', menuLabel('/kosPosició vot 2'), 'Posició 2');
+check('un escut del boicot per països', menuLabel('/kosPaís escut CHL'), 'Escut CHL');
+check('un escut del boicot per posició', menuLabel('/kosPosició escut CHL'), 'Escut CHL');
+check('esborrar el boicot per pots', menuLabel('/kosPot borrar'), 'Esborrar vots i escuts');
+check('esborrar el boicot per posició', menuLabel('/kosPosició borrar'), 'Esborrar vots i escuts');
 check('un forat buit', menuLabel('/out CHL_Pot_2'), 'CHL 2 (buit)');
 check('un equip que ix', menuLabel('/out RealMadrid'), 'RealMadrid');
 check('un equip que entra', menuLabel('/in EquipA'), 'EquipA');
@@ -98,10 +103,12 @@ $commands = [
     '/kos borrar',
     '/malDia Activar CHL', '/dobleORes pot CHL_1', '/kos ko_pot COL_4',
     '/kos ko_vot RealMadrid', '/kos escut CHL', '/kos escut OwnedPot1',
-    '/kosPais', '/kosPais escut', '/kosPais borrar', '/kosPais vot Spain',
-    '/kosPais escut CHL',
-    '/kosPots', '/kosPots escut', '/kosPots borrar', '/kosPots vot CHL_1',
-    '/kosPots escut EUL',
+    '/kosPaís', '/kosPaís escut', '/kosPaís borrar', '/kosPaís vot Spain',
+    '/kosPaís escut CHL',
+    '/kosPot', '/kosPot escut', '/kosPot borrar', '/kosPot vot CHL_1',
+    '/kosPot escut EUL',
+    '/kosPosició', '/kosPosició escut', '/kosPosició borrar',
+    '/kosPosició vot 2', '/kosPosició escut CHL',
     '/out CHL_Pot_1', '/out RealMadrid', '/in EquipA', '/add EquipA',
     '/passe OwnedPot1', '/millorFinal CHL', '/millorFinal borrar',
     '/segurQuePasse Borrar', '/data pot CHL_1',
@@ -186,8 +193,8 @@ $player->playersById = [
 check('un equip', CallbackRouter::toArgs('c:/add RealMadrid', $player), ['/add', 'RealMadrid']);
 check('un pot', CallbackRouter::toArgs('c:/data pot CHL_1', $player), ['/data', 'pot', 'CHL_1']);
 check('una norma amb espai', CallbackRouter::toArgs('c:/normes bàsiques', $player), ['/normes', 'bàsiques']);
-check('els escuts del boicot', CallbackRouter::toArgs('c:/kosPais escut', $player), ['/kosPais', 'escut']);
-check('una competició d\'escut', CallbackRouter::toArgs('c:/kosPais escut CHL', $player), ['/kosPais', 'escut', 'CHL']);
+check('els escuts del boicot', CallbackRouter::toArgs('c:/kosPaís escut', $player), ['/kosPaís', 'escut']);
+check('una competició d\'escut', CallbackRouter::toArgs('c:/kosPaís escut CHL', $player), ['/kosPaís', 'escut', 'CHL']);
 check('tots els jugadors', CallbackRouter::toArgs('dp:all', $player), ['/data', 'player', 'all']);
 check('un jugador pel nom', CallbackRouter::toArgs('dp:7', $player), ['/data', 'player', 'Ivan Arrachina']);
 check('un jugador sense nom no fa res', CallbackRouter::toArgs('dp:8', $player), null);

@@ -187,7 +187,7 @@ actionRow($world[2], 1, 'iAmTheBest', json_encode(['CHL']));
 actionRow($world[2], MATCH_DAY, 'iAmTheBest', 'això no és JSON');
 
 // Una altra acció de la taula no ha d'entrar al comptador.
-actionRow($world[2], 1, 'kosPots', json_encode(['CHL', 'EUL']));
+actionRow($world[2], 1, 'kosPot', json_encode(['CHL', 'EUL']));
 
 // Una fila d'un altre jugador no ha de comptar.
 actionRow($world[2], 1, 'badDay', json_encode(['CHL']), 8);

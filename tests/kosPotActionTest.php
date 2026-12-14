@@ -1,6 +1,6 @@
 <?php
-// Prova funcional de KosPotsAction (/kosPots) amb dobles, sense BD ni Telegram.
-// S'executa des de l'arrel del projecte: php tests/kosPotsActionTest.php
+// Prova funcional de KosPotAction (/kosPot) amb dobles, sense BD ni Telegram.
+// S'executa des de l'arrel del projecte: php tests/kosPotActionTest.php
 
 include './vendor/autoload.php';
 
@@ -8,7 +8,7 @@ require_once("config/connection.php");
 require_once("models/player.php");
 require_once("models/team.php");
 require_once("models/action.php");
-require_once("actions/KosPotsAction.php");
+require_once("actions/KosPotAction.php");
 
 use TelegramBot\Api\BotApi;
 
@@ -148,7 +148,7 @@ function ownedTeams(): array
 function buildWorld(
     ?array $actionData = ['max' => 3, 'pots' => [], 'shields' => []],
     bool $activated = true,
-    string $activeKos = 'kosPots',
+    string $activeKos = 'kosPot',
     int $gap = 29
 ): array {
     $bot    = new FakeBot();
@@ -173,7 +173,7 @@ function buildWorld(
             'id'        => 53,
             'player_id' => PLAYER_ID,
             'match_day' => MATCH_DAY,
-            'type'      => 'kosPots',
+            'type'      => 'kosPot',
             'data'      => json_encode($actionData),
         ]];
     }
@@ -205,7 +205,7 @@ function runCommand(array $world, string $text): array
     $bot->sent = [];
     $args      = explode(' ', $text);
 
-    $handler = new KosPotsAction($bot, $player, $team, $action, CHAT_ID, MATCH_DAY, $args, $activated, $activeKos);
+    $handler = new KosPotAction($bot, $player, $team, $action, CHAT_ID, MATCH_DAY, $args, $activated, $activeKos);
     $handler->run();
 
     return [$bot->sent, $action];
@@ -214,44 +214,44 @@ function runCommand(array $world, string $text): array
 // ---------- escenaris ----------
 
 echo "--- l'acció no està activada ---\n";
-[$sent] = runCommand(buildWorld(null, false), '/kosPots');
+[$sent] = runCommand(buildWorld(null, false), '/kosPot');
 check('un sol missatge', count($sent), 1);
 check('text', $sent[0]['text'], 'No disponible');
 
 echo "\n--- el boicot actiu és un altre ---\n";
-[$sent, $action] = runCommand(buildWorld(null, true, 'kosPais'), '/kosPots');
+[$sent, $action] = runCommand(buildWorld(null, true, 'kosPaís'), '/kosPot');
 check('contesta que no', $sent[0]['text'], 'No disponible');
 check('i no crea cap fila', $action->added, []);
 
 echo "\n--- activada i sense fila: el bot la crea ---\n";
-[$sent, $action] = runCommand(buildWorld(null), '/kosPots');
+[$sent, $action] = runCommand(buildWorld(null), '/kosPot');
 check('ha creat la fila amb el màxim i les llistes buides', $action->added, [[
     'playerId' => PLAYER_ID,
     'matchDay' => MATCH_DAY,
-    'type'     => 'kosPots',
+    'type'     => 'kosPot',
     'data'     => ['max' => 3, 'pots' => [], 'shields' => []],
 ]]);
 check('i mostra el menú', $sent[0]['text'], 'Pots disponibles:');
 
-echo "\n--- /kosPots: els pots ---\n";
-[$sent] = runCommand(buildWorld(), '/kosPots');
+echo "\n--- /kosPot: els pots ---\n";
+[$sent] = runCommand(buildWorld(), '/kosPot');
 check('text', $sent[0]['text'], 'Pots disponibles:');
 check('tres files de botons', count($sent[0]['keyboard']), 3);
 check('els pots de quatre en quatre', $sent[0]['keyboard'][0], [
-    '/kosPots vot CHL_1',
-    '/kosPots vot CHL_2',
-    '/kosPots vot CHL_3',
-    '/kosPots vot CHL_4',
+    '/kosPot vot CHL_1',
+    '/kosPot vot CHL_2',
+    '/kosPot vot CHL_3',
+    '/kosPot vot CHL_4',
 ]);
-check('els escuts no es mesclen amb els vots', in_array('/kosPots escut CHL', array_merge(...$sent[0]['keyboard']), true), false);
+check('els escuts no es mesclen amb els vots', in_array('/kosPot escut CHL', array_merge(...$sent[0]['keyboard']), true), false);
 
-echo "\n--- /kosPots escut: menú d'escuts, separat dels vots ---\n";
-[$sent] = runCommand(buildWorld(), '/kosPots escut');
+echo "\n--- /kosPot escut: menú d'escuts, separat dels vots ---\n";
+[$sent] = runCommand(buildWorld(), '/kosPot escut');
 check('text', $sent[0]['text'], 'Competicions per a posar escuts:');
-check('teclat', $sent[0]['keyboard'], [['/kosPots escut CHL', '/kosPots escut EUL', '/kosPots escut COL', '/kosPots']]);
+check('teclat', $sent[0]['keyboard'], [['/kosPot escut CHL', '/kosPot escut EUL', '/kosPot escut COL', '/kosPot']]);
 
-echo "\n--- /kosPots vot CHL_1 ---\n";
-[$sent, $action] = runCommand(buildWorld(), '/kosPots vot CHL_1');
+echo "\n--- /kosPot vot CHL_1 ---\n";
+[$sent, $action] = runCommand(buildWorld(), '/kosPot vot CHL_1');
 check('dos missatges', count($sent), 2);
 check('primer: vot guardat', $sent[0]['text'], 'Vot guardat');
 check('segon: la llista amb l\'etiqueta del pot', $sent[1]['text'], "Vots màxims: 3\nPots votats:\n- CHL 1\n\nEscuts:\n\nEt queden 2 vots de KO pendents d'usar.\nEt queden 3 escuts pendents de posar.");
@@ -261,68 +261,68 @@ check('s\'ha desat el pot global', $action->updates, [[
 ]]);
 
 echo "\n--- es pot votar el mateix pot dos cops ---\n";
-[$sent, $action] = runCommand(buildWorld(['max' => 3, 'pots' => [1], 'shields' => []]), '/kosPots vot CHL_1');
+[$sent, $action] = runCommand(buildWorld(['max' => 3, 'pots' => [1], 'shields' => []]), '/kosPot vot CHL_1');
 check('el segon vot també es desa', $action->updates, [[
     'id'   => 53,
     'data' => ['max' => 3, 'pots' => [1, 1], 'shields' => []],
 ]]);
 
 echo "\n--- el pot 5 es mostra amb la seua competició ---\n";
-[$sent] = runCommand(buildWorld(['max' => 3, 'pots' => [5], 'shields' => []]), '/kosPots vot CHL_2');
+[$sent] = runCommand(buildWorld(['max' => 3, 'pots' => [5], 'shields' => []]), '/kosPot vot CHL_2');
 check('la llista diu EUL 1', str_contains($sent[1]['text'] ?? '', '- EUL 1'), true);
 
-echo "\n--- /kosPots vot d'un pot que no existeix ---\n";
-[$sent, $action] = runCommand(buildWorld(), '/kosPots vot 13');
+echo "\n--- /kosPot vot d'un pot que no existeix ---\n";
+[$sent, $action] = runCommand(buildWorld(), '/kosPot vot 13');
 check('text', $sent[0]['text'], 'ERROR, pot invàlid');
 check('no s\'ha desat res', $action->updates, []);
 
-[$sent, $action] = runCommand(buildWorld(), '/kosPots vot');
+[$sent, $action] = runCommand(buildWorld(), '/kosPot vot');
 check('sense número també falla', $sent[0]['text'], 'ERROR, pot invàlid');
 check('i no desa res', $action->updates, []);
 
-echo "\n--- /kosPots vot amb tots els vots fets ---\n";
-[$sent] = runCommand(buildWorld(['max' => 1, 'pots' => [1], 'shields' => []], true, 'kosPots', 9), '/kosPots vot CHL_2');
+echo "\n--- /kosPot vot amb tots els vots fets ---\n";
+[$sent] = runCommand(buildWorld(['max' => 1, 'pots' => [1], 'shields' => []], true, 'kosPot', 9), '/kosPot vot CHL_2');
 check('avisa que només queden escuts', $sent[0]['text'], 'Ja has fet el màxim de vots de pots, ara pots posar escuts si vols:');
-check('i ofereix els escuts', $sent[0]['keyboard'][0], ['/kosPots escut CHL', '/kosPots escut EUL', '/kosPots escut COL', '/kosPots']);
+check('i ofereix els escuts', $sent[0]['keyboard'][0], ['/kosPot escut CHL', '/kosPot escut EUL', '/kosPot escut COL', '/kosPot']);
 
-echo "\n--- /kosPots escut CHL ---\n";
-[$sent] = runCommand(buildWorld(), '/kosPots escut CHL');
+echo "\n--- /kosPot escut CHL ---\n";
+[$sent] = runCommand(buildWorld(), '/kosPot escut CHL');
 check('text', $sent[0]['text'], 'Els teus equips per a posar escut:');
-check('teclat', $sent[0]['keyboard'], [['/kosPots escut OwnedPot1']]);
+check('teclat', $sent[0]['keyboard'], [['/kosPot escut OwnedPot1']]);
 
-echo "\n--- /kosPots escut OwnedPot1 ---\n";
-[$sent, $action] = runCommand(buildWorld(), '/kosPots escut OwnedPot1');
+echo "\n--- /kosPot escut OwnedPot1 ---\n";
+[$sent, $action] = runCommand(buildWorld(), '/kosPot escut OwnedPot1');
 check('dos missatges', count($sent), 2);
 check('primer: escut guardat', $sent[0]['text'], 'Escut guardat');
 check('segon: la llista amb l\'escut', $sent[1]['text'], "Vots màxims: 3\nPots votats:\n\nEscuts:\n- OwnedPot1\n\nEt queden 3 vots de KO pendents d'usar.\nEt queden 2 escuts pendents de posar.");
 check('s\'ha desat l\'escut', $action->updates, [['id' => 53, 'data' => ['max' => 3, 'pots' => [], 'shields' => [101]]]]);
 
-echo "\n--- /kosPots borrar ---\n";
-[$sent, $action] = runCommand(buildWorld(['max' => 3, 'pots' => [1], 'shields' => [101]]), '/kosPots borrar');
+echo "\n--- /kosPot borrar ---\n";
+[$sent, $action] = runCommand(buildWorld(['max' => 3, 'pots' => [1], 'shields' => [101]]), '/kosPot borrar');
 check('text', $sent[0]['text'], 'Vots i escuts esborrats');
-check('teclat', $sent[0]['keyboard'], [['/kosPots', '/inici']]);
+check('teclat', $sent[0]['keyboard'], [['/kosPot', '/inici']]);
 check('esborra vots i escuts i conserva el max', $action->updates, [
     ['id' => 53, 'data' => ['max' => 3, 'pots' => [], 'shields' => []]],
 ]);
 
-echo "\n--- /kosPots amb tots els vots i escuts fets ---\n";
-[$sent] = runCommand(buildWorld(['max' => 2, 'pots' => [1, 5], 'shields' => [101, 105]], true, 'kosPots', 19), '/kosPots');
+echo "\n--- /kosPot amb tots els vots i escuts fets ---\n";
+[$sent] = runCommand(buildWorld(['max' => 2, 'pots' => [1, 5], 'shields' => [101, 105]], true, 'kosPot', 19), '/kosPot');
 check('dos missatges', count($sent), 2);
 check('llista els pots', $sent[0]['text'], "Vots màxims: 2\nPots votats:\n- CHL 1\n- EUL 1\n\nEscuts:\n- OwnedPot1\n- OwnedPot5\n");
 check('avisa que ja està', $sent[1]['text'], 'Ja tens tots els vots fets');
-check('botó per esborrar', $sent[1]['keyboard'], [['/kosPots borrar', '/inici']]);
+check('botó per esborrar', $sent[1]['keyboard'], [['/kosPot borrar', '/inici']]);
 
 echo "\n--- jugador sense fitxa ---\n";
 $world = buildWorld();
 [$bot, $player] = $world;
 $player->players = [];
-[$sent] = runCommand($world, '/kosPots');
+[$sent] = runCommand($world, '/kosPot');
 check('text', $sent[0]['text'], 'Encara no has triat cap equip. Toca "Equips" per començar.');
 
 echo "\n--- el router discrimina bé ---\n";
-check('agafa /kosPots', KosPotsAction::handlesCommand('/kosPots'), true);
-check('no agafa /kos', KosPotsAction::handlesCommand('/kos'), false);
-check('no agafa /kosPais', KosPotsAction::handlesCommand('/kosPais'), false);
+check('agafa /kosPot', KosPotAction::handlesCommand('/kosPot'), true);
+check('no agafa /kos', KosPotAction::handlesCommand('/kos'), false);
+check('no agafa /kosPaís', KosPotAction::handlesCommand('/kosPaís'), false);
 
 echo "\n";
 if ($failures === 0) {

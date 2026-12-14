@@ -11,7 +11,7 @@
  *
  * El missatge va per seccions, una per acció, amb el mateix ordre que
  * /normes accions, i els resums de les accions de votació (#dobleORes,
- * #kosAmbEscuts, #millorFinal) surten dels vots de la jornada. Els textos i els
+ * #kosAmbEscuts, #kosPosició, #millorFinal) surten dels vots de la jornada. Els textos i els
  * recomptes són a config/publishActions.php, que es pot provar sense base de
  * dades.
  */
@@ -57,7 +57,7 @@ $votacioActiva = votacioActiva();
 $allActions = array_values(array_filter(
     $allActions,
     static function (array $action) use ($votacioActiva): bool {
-        $votacions = ['kosAndShields', 'kosPais', 'kosPots', 'doubleOrNothing'];
+        $votacions = ['kosAndShields', 'kosPaís', 'kosPot', 'kosPosició', 'doubleOrNothing'];
 
         if (in_array($action['type'], $votacions, true)) {
             return $action['type'] === $votacioActiva;

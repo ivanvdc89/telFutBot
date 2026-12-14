@@ -108,7 +108,7 @@ check('empat de punts: mana la posició', $kosPointsTie['koTeams'], [4, 5]);
 $kosWithVotes = matchDayVoteResults([], [10], $teamCompetitions, [], [5 => 99, 10 => 0]);
 check('amb vots, només compten els vots', $kosWithVotes['koTeams'], [10]);
 
-echo "\n--- #kosPais: el país arrossega tots els seus equips ---\n";
+echo "\n--- #kosPaís: el país arrossega tots els seus equips ---\n";
 $pais = matchDayVoteResults([], [], $teamCompetitions, [], [], [
     'paisos' => [
         'votes'  => ['Spain', 'Spain', 'England'],
@@ -118,7 +118,7 @@ $pais = matchDayVoteResults([], [], $teamCompetitions, [], [], [
 ]);
 check('els 2 països més votats, amb tots els seus equips', $pais['koTeams'], [10, 4, 86]);
 
-echo "\n--- #kosPais: l'empat el decidix la suma de punts ---\n";
+echo "\n--- #kosPaís: l'empat el decidix la suma de punts ---\n";
 $paisTie = matchDayVoteResults([], [], $teamCompetitions, [], [], [
     'paisos' => [
         'votes'  => ['Spain', 'England', 'Italy'],
@@ -130,7 +130,7 @@ $paisTie = matchDayVoteResults([], [], $teamCompetitions, [], [], [
 // empaten a 5 i decideix el nom.
 check('mana la suma de punts', $paisTie['koTeams'], [10, 86]);
 
-echo "\n--- #kosPais sense vots: els 2 països amb més punts ---\n";
+echo "\n--- #kosPaís sense vots: els 2 països amb més punts ---\n";
 $paisNoVotes = matchDayVoteResults([], [], $teamCompetitions, [], [], [
     'paisos' => [
         'votes'  => [],
@@ -140,7 +140,7 @@ $paisNoVotes = matchDayVoteResults([], [], $teamCompetitions, [], [], [
 ]);
 check('els de més punts', $paisNoVotes['koTeams'], [86, 4]);
 
-echo "\n--- #kosPais: el boicot per grup no arrossega els millors de la classificació ---\n";
+echo "\n--- #kosPaís: el boicot per grup no arrossega els millors de la classificació ---\n";
 // El cas de la jornada 4: Spain guanya la votació i England hi entra segona. La
 // classificació té punts (10, 4, 86 i 5 són els quatre millors), però eixos
 // punts només poden desempatar dins dels grups. Si es passaren també com si
@@ -153,7 +153,7 @@ $paisTeams = [
     ['id' => 20, 'country' => 'Germany', 'pot' => 6],
 ];
 $paisStandingPoints = [10 => 9, 4 => 7, 86 => 5, 5 => 5, 20 => 3];
-$paisGroup = matchDayKosGroup('kosPais', ['Spain', 'Spain', 'England'], $paisTeams, $paisStandingPoints);
+$paisGroup = matchDayKosGroup('kosPaís', ['Spain', 'Spain', 'England'], $paisTeams, $paisStandingPoints);
 
 check('la suma de punts de cada país', $paisGroup['paisos']['points'], [
     'Spain'   => 16,
@@ -167,11 +167,11 @@ check(
     [10, 4, 86]
 );
 
-echo "\n--- #kosPais: l'empat de vots es desempata amb els punts del grup ---\n";
+echo "\n--- #kosPaís: l'empat de vots es desempata amb els punts del grup ---\n";
 // Tres països amb un vot: Spain suma 9 punts, England 5 i Italy 3. Per punts
 // passen Spain i England. Si els punts del grup no hi arribaren, l'empat es
 // resoldria pel nom i passarien England i Italy.
-$paisTieGroup = matchDayKosGroup('kosPais', ['Spain', 'England', 'Italy'], $paisTeams, [
+$paisTieGroup = matchDayKosGroup('kosPaís', ['Spain', 'England', 'Italy'], $paisTeams, [
     10 => 3,
     4  => 6,
     86 => 5,
@@ -183,18 +183,18 @@ check(
     [10, 4, 86]
 );
 
-echo "\n--- #kosPots: també agrupa i suma els punts del pot ---\n";
+echo "\n--- #kosPot: també agrupa i suma els punts del pot ---\n";
 $potsTeams = [
     ['id' => 10, 'country' => 'Spain',   'pot' => 1],
     ['id' => 5,  'country' => 'Italy',   'pot' => 1],
     ['id' => 86, 'country' => 'England', 'pot' => 5],
 ];
-$potsGroup = matchDayKosGroup('kosPots', [1, 5], $potsTeams, [10 => 3, 5 => 6, 86 => 2]);
+$potsGroup = matchDayKosGroup('kosPot', [1, 5], $potsTeams, [10 => 3, 5 => 6, 86 => 2]);
 check('els equips de cada pot', $potsGroup['pots']['teams'], ['1' => [10, 5], '5' => [86]]);
 check('i la suma de punts', $potsGroup['pots']['points'], ['1' => 9, '5' => 2]);
 check('el boicot arreplega tots els equips', matchDayVoteResults([], [], $teamCompetitions, [], [], $potsGroup)['koTeams'], [10, 5, 86]);
 
-echo "\n--- #kosPots: el pot arrossega els seus equips ---\n";
+echo "\n--- #kosPot: el pot arrossega els seus equips ---\n";
 $pots = matchDayVoteResults([], [], $teamCompetitions, [], [], [
     'pots' => [
         'votes'  => [1, 1, 5],
@@ -213,6 +213,56 @@ $repeated = matchDayVoteResults([], [10], $teamCompetitions, [], [], [
     ],
 ]);
 check('sense duplicats', $repeated['koTeams'], [10]);
+
+echo "\n--- #kosPosició: les posicions més votades ---\n";
+check(
+    'les posicions amb més vots',
+    actionsMostVotedPositions([2, 2, 1], KOS_BOICOT_GROUPS),
+    ['2', '1']
+);
+check(
+    'empat de vots: mana la posició més alta',
+    actionsMostVotedPositions([3, 2, 1], KOS_BOICOT_GROUPS),
+    ['1', '2']
+);
+check('sense vots, les posicions 1 i 2', actionsMostVotedPositions([], KOS_BOICOT_GROUPS), ['1', '2']);
+check('les posicions invàlides no compten', actionsMostVotedPositions([0, -1], KOS_BOICOT_GROUPS), ['1', '2']);
+
+$positionTeams = [
+    ['id' => 10, 'country' => 'Spain',   'pot' => 1],
+    ['id' => 4,  'country' => 'Germany', 'pot' => 5],
+    ['id' => 20, 'country' => 'Italy',   'pot' => 9],
+    ['id' => 86, 'country' => 'England', 'pot' => 2],
+    ['id' => 5,  'country' => 'France',  'pot' => 6],
+];
+$positionRankings = [
+    10 => 1, '4' => 1, 20 => 1,
+    86 => 2, 5  => 2,
+];
+$positionGroup = matchDayKosGroup('kosPosició', [1, 1, 2], $positionTeams, [10 => 9, 4 => 7, 20 => 5, 86 => 3, 5 => 1], $positionRankings);
+check('els equips de cada posició', $positionGroup['posicions']['teams'], [
+    '1' => [10, 4, 20],
+    '2' => [86, 5],
+]);
+check(
+    'una posició arrossega tots els seus equips (1 per competició)',
+    matchDayVoteResults([], [], $teamCompetitions, [], [], $positionGroup)['koTeams'],
+    [10, 4, 20, 86, 5]
+);
+
+$positionTieGroup = matchDayKosGroup('kosPosició', [3, 2, 1], $positionTeams, [], $positionRankings);
+check(
+    'empat de vots: entren les dues posicions més altes',
+    matchDayVoteResults([], [], $teamCompetitions, [], [], $positionTieGroup)['koTeams'],
+    [10, 4, 20, 86, 5]
+);
+
+$positionNoVotesGroup = matchDayKosGroup('kosPosició', [], $positionTeams, [20 => 99], $positionRankings);
+check(
+    'sense vots: les posicions 1 i 2, no els equips amb més punts',
+    matchDayVoteResults([], [], $teamCompetitions, [], [], $positionNoVotesGroup)['koTeams'],
+    [10, 4, 20, 86, 5]
+);
 
 // ------------------------------------------------------ els punts per equip
 
@@ -270,8 +320,13 @@ check('i els punts es doblen', $doubledWin['points']['COL'], 8);
 $koWin = matchDayTeamPoints($playerTeams, $resultsByTeam, ['koTeams' => [10]]);
 check('una victòria anul·lada pel KO també compta', $koWin['wins']['CHL'], 1);
 
-$koPais = matchDayTeamPoints($playerTeams, $resultsByTeam, ['koTeams' => [10], 'koType' => 'kosPais']);
-check('el resultat porta el tipus del boicot', $koPais['rows'][0]['action'], ['type' => 'kosPais', 'result' => 'KO']);
+$koPais = matchDayTeamPoints($playerTeams, $resultsByTeam, ['koTeams' => [10], 'koType' => 'kosPaís']);
+check('el resultat porta el tipus del boicot', $koPais['rows'][0]['action'], ['type' => 'kosPaís', 'result' => 'KO']);
+
+$koPosition = matchDayTeamPoints($playerTeams, $resultsByTeam, ['koTeams' => [10], 'koType' => 'kosPosició']);
+check('el resultat porta el tipus kosPosició', $koPosition['rows'][0]['action'], [
+    'type' => 'kosPosició', 'result' => 'KO',
+]);
 
 echo "\n--- #malDia: el llindar es mira després de #dobleORes ---\n";
 check('5 punts a CHL -> OK', matchDayBadDayPoints(5, 'CHL'), ['points' => 9, 'result' => 'OK']);

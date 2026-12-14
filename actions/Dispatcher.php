@@ -12,7 +12,8 @@ require_once(__DIR__ . '/IAmTheBestAction.php');
 require_once(__DIR__ . '/InlineMenu.php');
 require_once(__DIR__ . '/KosAndShieldsAction.php');
 require_once(__DIR__ . '/KosPaisAction.php');
-require_once(__DIR__ . '/KosPotsAction.php');
+require_once(__DIR__ . '/KosPotAction.php');
+require_once(__DIR__ . '/KosPosicioAction.php');
 require_once(__DIR__ . '/RulesAction.php');
 require_once(__DIR__ . '/SettingsAction.php');
 require_once(__DIR__ . '/StartAction.php');
@@ -114,9 +115,9 @@ final class Dispatcher
             return;
         }
 
-        // Els tres boicots de KO tenen el mateix constructor; només respon el
+        // Els quatre boicots de KO tenen el mateix constructor; només respon el
         // que està en joc (VOTACIO_ACTIVA), i els altres contesten "No disponible".
-        foreach ([KosAndShieldsAction::class, KosPaisAction::class, KosPotsAction::class] as $kosAction) {
+        foreach ([KosAndShieldsAction::class, KosPaisAction::class, KosPotAction::class, KosPosicioAction::class] as $kosAction) {
             if (!$kosAction::handlesCommand($command)) {
                 continue;
             }
