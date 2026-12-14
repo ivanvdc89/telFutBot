@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__ . '/ResultsSource.php');
+require_once(__DIR__ . '/FixturesSource.php');
 require_once(__DIR__ . '/../config/results.php');
 
 /**
@@ -27,7 +28,7 @@ require_once(__DIR__ . '/../config/results.php');
  *
  * El parser és tolerant amb la resta: qualsevol fila que no reconeix es salta.
  */
-class KassiesaResultsSource implements ResultsSource
+class KassiesaResultsSource implements ResultsSource, FixturesSource
 {
     /**
      * @var array<string, array<string, array<int, array<int, array{home:string, away:string, home_country:string, away_country:string, leg1:string, leg2:string}>>>>
@@ -348,6 +349,90 @@ class KassiesaResultsSource implements ResultsSource
         }
 
         return $this->knockoutMatches($label, $matchDay);
+    }
+
+    /**
+     * Partits programats d'una competició i una jornada, tinguen o no resultat.
+     *
+     * És el mateix mapa que getMatches(), però sense exigir que el resultat ja
+     * estiga publicat: les files de la pàgina amb el resultat buit també
+     * compten.
+     */
+    public function getFixtures(string $competition, int $matchDay): array
+    {
+        $label = RESULTS_COMPETITION_LABELS[$competition] ?? null;
+
+        if ($label === null || !isset($this->rounds[$label])) {
+            return [];
+        }
+
+        $round = resultsLeagueRound($competition, $matchDay);
+        if ($round !== null) {
+            return $this->leagueStageFixtures($label, $round);
+        }
+
+        return $this->knockoutFixtures($label, $matchDay);
+    }
+
+    /** Fixtures del bloc de la fase de lliga, amb resultat o sense. */
+    private function leagueStageFixtures(string $label, int $round): array
+    {
+        $block = $round - 1;
+        $rows  = $this->rounds[$label][RESULTS_LEAGUE_STAGE][$block] ?? [];
+        $out   = [];
+
+        foreach ($rows as $row) {
+            if ($row['home'] === '' || $row['away'] === '') {
+                continue;
+            }
+
+            $out[] = self::fixture($row['home'], $row['away'], $row['home_country'], $row['away_country']);
+        }
+
+        return $out;
+    }
+
+    /** Fixtures d'una eliminatòria: a la tornada els equips s'intercanvien. */
+    private function knockoutFixtures(string $label, int $matchDay): array
+    {
+        foreach (RESULTS_KNOCKOUT_ROUNDS as $roundLabel => $base) {
+            if ($matchDay === $base) {
+                $leg = 1;
+            } elseif ($matchDay === $base + 1) {
+                $leg = 2;
+            } else {
+                continue;
+            }
+
+            $out = [];
+            foreach ($this->rounds[$label][$roundLabel] ?? [] as $block) {
+                foreach ($block as $row) {
+                    if ($row['home'] === '' || $row['away'] === '') {
+                        continue;
+                    }
+
+                    if ($leg === 1) {
+                        $out[] = self::fixture($row['home'], $row['away'], $row['home_country'], $row['away_country']);
+                    } else {
+                        $out[] = self::fixture($row['away'], $row['home'], $row['away_country'], $row['home_country']);
+                    }
+                }
+            }
+
+            return $out;
+        }
+
+        return [];
+    }
+
+    private static function fixture(string $home, string $away, string $homeCountry, string $awayCountry): array
+    {
+        return [
+            'home'         => $home,
+            'away'         => $away,
+            'home_country' => $homeCountry,
+            'away_country' => $awayCountry,
+        ];
     }
 
     /** Bloc de la fase de lliga: el bloc 1 és la primera ronda de la lligueta. */

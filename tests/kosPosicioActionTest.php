@@ -110,6 +110,23 @@ class FakeTeam extends Team
     {
         return $this->playersByTeam;
     }
+
+    public function getAllTeams()
+    {
+        $teams = [];
+
+        foreach ($this->teamsByRanking as $byCompetition) {
+            foreach ($byCompetition as $competition => $team) {
+                $teams[] = [
+                    'id'          => $team['id'],
+                    'name'        => $team['name'],
+                    'competition' => $competition,
+                ];
+            }
+        }
+
+        return $teams;
+    }
 }
 
 class FakeAction extends Action
@@ -147,6 +164,35 @@ class FakeAction extends Action
 
         return 54;
     }
+}
+
+class FakeFixtures implements FixturesSource
+{
+    public array $fixtures = [];
+
+    public function getFixtures(string $competition, int $matchDay): array
+    {
+        return $this->fixtures[$matchDay][$competition] ?? [];
+    }
+}
+
+/** Els partits de la jornada: 1 contra 2, 3 contra 4... a cada competició. */
+function positionFixtures(): array
+{
+    $fixtures = [];
+
+    foreach (['CHL', 'EUL', 'COL'] as $competition) {
+        for ($position = 1; $position <= 10; $position += 2) {
+            $fixtures[$competition][] = [
+                'home'         => $competition . $position,
+                'away'         => $competition . ($position + 1),
+                'home_country' => '',
+                'away_country' => '',
+            ];
+        }
+    }
+
+    return $fixtures;
 }
 
 // ---------- fixtures ----------
@@ -226,13 +272,30 @@ function check(string $label, $actual, $expected): void
     }
 }
 
-function runCommand(array $world, string $text): array
+function runCommand(array $world, string $text, ?FakeFixtures $fixtures = null): array
 {
     [$bot, $player, $team, $action, $activated, $activeKos] = $world;
     $bot->sent = [];
-    $args      = explode(' ', $text);
 
-    $handler = new KosPosicioAction($bot, $player, $team, $action, CHAT_ID, MATCH_DAY, $args, $activated, $activeKos);
+    if ($fixtures === null) {
+        $fixtures = new FakeFixtures();
+        $fixtures->fixtures = [MATCH_DAY => positionFixtures()];
+    }
+
+    $args = explode(' ', $text);
+
+    $handler = new KosPosicioAction(
+        $bot,
+        $player,
+        $team,
+        $action,
+        CHAT_ID,
+        MATCH_DAY,
+        $args,
+        $activated,
+        $activeKos,
+        $fixtures
+    );
     $handler->run();
 
     return [$bot->sent, $action];
@@ -294,14 +357,24 @@ $world[2]->playersByTeam = [
 ];
 [$sent] = runCommand($world, '/kosPosició info');
 check('un sol missatge', count($sent), 1);
+$rival = static fn(string $competition, int $position): string =>
+    $competition . ($position % 2 === 1 ? $position + 1 : $position - 1);
+
 $expectedInfo = "Equips de cada posició:";
 foreach (range(1, 10) as $position) {
     $expectedInfo .= "\n\n" . positionMenuLabel($position) . ":"
         . "\n- CHL: CHL$position" . ($position === 1 ? ' (Ivan, Marta)' : ($position === 2 ? ' (Marta)' : ''))
+        . ' vs ' . $rival('CHL', $position)
         . "\n- EUL: EUL$position" . ($position === 1 ? ' (Ivan)' : '')
-        . "\n- COL: COL$position";
+        . ' vs ' . $rival('EUL', $position)
+        . "\n- COL: COL$position" . ' vs ' . $rival('COL', $position);
 }
-check('la llista sencera amb els jugadors de cada equip', $sent[0]['text'], $expectedInfo);
+check('la llista sencera amb jugadors i rivals de cada equip', $sent[0]['text'], $expectedInfo);
+
+echo "\n--- /kosPosició info sense partits programats ---\n";
+$emptyFixtures = new FakeFixtures();
+[$sent] = runCommand(buildWorld(), '/kosPosició info', $emptyFixtures);
+check('mostra la llista però no inventa rivals', str_contains($sent[0]['text'], ' vs '), false);
 
 echo "\n--- /kosPosició info sense classificació ---\n";
 $world = buildWorld();

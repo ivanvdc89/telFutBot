@@ -47,6 +47,15 @@ function simple(array $matches): array
     );
 }
 
+/** Només els equips de cada fixture, per comparar llistes senceres. */
+function simpleFixtures(array $fixtures): array
+{
+    return array_map(
+        static fn(array $m): string => sprintf('%s - %s', $m['home'], $m['away']),
+        $fixtures
+    );
+}
+
 // ------------------------------------------------------------------- fixture
 
 $html = <<<'HTML'
@@ -150,6 +159,16 @@ check('la jornada 2 només té el partit amb resultat', simple($source->getMatch
 check("la jornada 3 encara no s'ha jugat", $source->getMatches('CHL', 3), []);
 check('la jornada 4 tampoc no existeix', $source->getMatches('CHL', 4), []);
 
+echo "\n--- els fixtures inclouen els partits encara sense resultat ---\n";
+check('el bloc 2 té el partit jugat i el programat', simpleFixtures($source->getFixtures('CHL', 2)), [
+    'FC Barcelona - Benfica',
+    'Ajax - Napoli',
+]);
+check('el bloc 3 només té el programat', simpleFixtures($source->getFixtures('CHL', 3)), [
+    'Ajax - Benfica',
+]);
+check("una jornada que no existeix no té fixtures", $source->getFixtures('CHL', 4), []);
+
 echo "\n--- cada competició va per separat ---\n";
 check("l'Europa League té el seu partit", simple($source->getMatches('EUL', 1)), [
     'Lillestrøm SK 1-2 União Torreense',
@@ -182,6 +201,15 @@ check('la jornada 10 és l\'anada', simple($source->getMatches('CHL', 10)), [
 check('la jornada 11 és la tornada, amb els equips girats', simple($source->getMatches('CHL', 11)), [
     'Galatasaray 2-2 AS Monaco',
     'Borussia Dortmund 1-2 Benfica',
+]);
+
+echo "\n--- fixtures de les eliminatòries ---\n";
+check('l\'anada', simpleFixtures($source->getFixtures('CHL', 10)), [
+    'AS Monaco - Galatasaray',
+    'Benfica - Borussia Dortmund',
+]);
+check('la tornada també intercanvia els equips', simpleFixtures($source->getFixtures('EUL', 11)), [
+    'AGF Aarhus - Lech Poznan',
 ]);
 
 echo "\n--- la final és a partit únic ---\n";
