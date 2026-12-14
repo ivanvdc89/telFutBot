@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__ . '/menus.php');
+require_once(__DIR__ . '/kosPosicio.php');
 
 /**
  * Tot el que publishActions.php fa amb les accions d'una jornada, tret de la
@@ -343,7 +344,8 @@ function actionsMostVotedGroups(array $votes, int $howMany, array $groupPoints =
 /**
  * Les posicions més votades a #kosPosició, en ordre.
  *
- * Un vot és un element de $votes amb el número de posició. L'empat el decidix
+ * Un vot és un element de $votes amb el número de posició. Només compten les
+ * KOS_POSICIONS_VOTABLES (10) primeres: la resta s'ignoren. L'empat el decidix
  * la posició més alta en la classificació: el número més baix va davant. Si no
  * hi ha cap vot, queden les KOS_BOICOT_GROUPS primeres posicions (1 i 2), que
  * són les que ocupen els 6 equips del boicot per defecte.
@@ -359,7 +361,7 @@ function actionsMostVotedPositions(array $votes, int $howMany): array
     foreach ($votes as $vote) {
         $position = (int) $vote;
 
-        if ($position <= 0) {
+        if ($position <= 0 || $position > KOS_POSICIONS_VOTABLES) {
             continue;
         }
 

@@ -64,9 +64,9 @@ class Team extends Connection {
      * Les posicions que es poden votar a #kosPosició.
      *
      * La posició és la de la classificació dins de cada competició, i les tres
-     * competicions tenen pràcticament els mateixos equips. Es poden votar de
-     * l'1 fins al total d'equips de la competició més gran; si una competició
-     * en té un menys, eixa posició no hi tindrà equip.
+     * competicions tenen pràcticament els mateixos equips. Es tornen de l'1
+     * fins al total d'equips de la competició més gran; #kosPosició només en
+     * deixa votar les deu primeres.
      *
      * @return array<int, int>
      */

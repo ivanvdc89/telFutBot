@@ -250,11 +250,9 @@ check('les posicions de quatre en quatre', $sent[0]['keyboard'][0], [
     '/kosPosició vot 3',
     '/kosPosició vot 4',
 ]);
-check('i l\'última fila', $sent[0]['keyboard'][2], [
+check('i l\'última fila només arriba a la posició 10', $sent[0]['keyboard'][2], [
     '/kosPosició vot 9',
     '/kosPosició vot 10',
-    '/kosPosició vot 11',
-    '/kosPosició vot 12',
 ]);
 check('els escuts no es mesclen amb els vots', in_array('/kosPosició escut CHL', array_merge(...$sent[0]['keyboard']), true), false);
 
@@ -281,7 +279,7 @@ check('el segon vot també es desa', $action->updates, [[
 ]]);
 
 echo "\n--- /kosPosició vot d'una posició que no existeix ---\n";
-foreach (['0', '13', 'abc', ''] as $invalid) {
+foreach (['0', '11', '13', 'abc', ''] as $invalid) {
     $command = trim('/kosPosició vot ' . $invalid);
     [$sent, $action] = runCommand(buildWorld(), $command);
     check("text per '$invalid'", $sent[0]['text'], 'ERROR, posició invàlida');

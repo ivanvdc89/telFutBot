@@ -227,6 +227,8 @@ check(
 );
 check('sense vots, les posicions 1 i 2', actionsMostVotedPositions([], KOS_BOICOT_GROUPS), ['1', '2']);
 check('les posicions invàlides no compten', actionsMostVotedPositions([0, -1], KOS_BOICOT_GROUPS), ['1', '2']);
+check('les posicions més enllà de la 10 no es poden boicotejar', actionsMostVotedPositions([11, 11, 2], KOS_BOICOT_GROUPS), ['2']);
+check('i si només hi ha vots a partir de la 11, queden les 1 i 2', actionsMostVotedPositions([11, 12], KOS_BOICOT_GROUPS), ['1', '2']);
 
 $positionTeams = [
     ['id' => 10, 'country' => 'Spain',   'pot' => 1],

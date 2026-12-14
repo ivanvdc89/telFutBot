@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__ . '/KosAction.php');
+require_once(__DIR__ . '/../config/kosPosicio.php');
 
 /**
  * Acció #kosPosició (tipus kosPosició).
@@ -9,6 +10,7 @@ require_once(__DIR__ . '/KosAction.php');
  * votades no sumen punts, i cada escut protegeix un dels equips propis del
  * boicot. La posició és la de la classificació dins de cada competició, aixina
  * que votar la posició 1 bloqueja el primer equip de CHL, el d'EUL i el de COL.
+ * Només es poden votar les KOS_POSICIONS_VOTABLES (10) primeres posicions.
  *
  *     /kosPosició             menú de posicions
  *     /kosPosició vot 2       registra un vot de KO a la posició 2
@@ -80,7 +82,9 @@ class KosPosicioAction extends KosAction
         $rows = [];
         $row  = [];
 
-        foreach ($this->teamsRepo->getPositions() as $position) {
+        $positions = array_slice($this->teamsRepo->getPositions(), 0, KOS_POSICIONS_VOTABLES);
+
+        foreach ($positions as $position) {
             $row[] = $this->command() . ' vot ' . $position;
 
             if (count($row) === self::POSICIONS_PER_ROW) {
@@ -104,10 +108,11 @@ class KosPosicioAction extends KosAction
             return;
         }
 
-        $target   = $this->argument(2);
-        $position = ctype_digit($target) ? (int) $target : 0;
+        $target    = $this->argument(2);
+        $position  = ctype_digit($target) ? (int) $target : 0;
+        $positions = array_slice($this->teamsRepo->getPositions(), 0, KOS_POSICIONS_VOTABLES);
 
-        if (!in_array($position, $this->teamsRepo->getPositions(), true)) {
+        if (!in_array($position, $positions, true)) {
             $this->sendVoteError("ERROR, posició invàlida");
 
             return;

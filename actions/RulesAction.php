@@ -112,6 +112,7 @@ Exemples, si t'actives el #guanyarOMorir en Champions:
         "Norma #kosPosició:
 -Hi ha una votació per a boicotejar equips per posició: els 3 equips de les 2 posicions més votades no sumaran punts independentment del resultat del seu partit.
 -El boicot és sobre 6 equips en total, 2 per competició.
+-Només es poden boicotejar (votar) les 10 primeres posicions.
 -Tots els vots de boicot valen igual. Es pot donar més d'un vot a una posició. Si hi ha empat entre posicions, quede bloquejada la posició més alta en la classificació.
 -Si no hi ha cap vot, queden boicotejats els 6 equips que ocupen les 2 primeres posicions en les classificacions.
 -Depenent de la nostra posició tenim més vots o menys. 1 vot per al primer i després cada 10 punts de diferència el jugador té un vot més. Com a màxim 4 vots.
