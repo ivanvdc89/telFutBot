@@ -77,8 +77,8 @@ define('LAST_MATCH_DAY_WITH_CHANGES', 15);
  * Canviar CURRENT_MATCH_DAY abans del pas 2 faria que el pas 2 no trobés les
  * substitucions pendents d'esta jornada, i es perdrien.
  */
-define('SUBSTITUTIONS_OPEN', true);
-define('ACTIONS_OPEN', false);
+define('SUBSTITUTIONS_OPEN', false);
+define('ACTIONS_OPEN', true);
 
 /**
  * Quina votació està en joc esta jornada: 'doubleOrNothing' (#dobleORes),
